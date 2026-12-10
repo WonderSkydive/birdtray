@@ -18,15 +18,15 @@ Birdtray muestra los mensajes sin leer de Thunderbird en la bandeja del sistema 
 
 ## Descarga e instalación
 
-El paquete **1.14.0** está destinado a **Ubuntu 26.04 Resolute (amd64)** y se probó en Kubuntu 26.04 con Plasma 6 en sesiones X11 y Wayland. Descarga el paquete Debian desde [Publicaciones](https://github.com/WonderSkydive/birdtray/releases/latest). La revisión actual del paquete es `1.14.0-3.resolute1`.
+El paquete **1.14.0** está destinado a **Ubuntu 26.04 Resolute (amd64)** y se probó en Kubuntu 26.04 con Plasma 6 en sesiones X11 y Wayland. Descarga el paquete Debian desde [Publicaciones](https://github.com/WonderSkydive/birdtray/releases/latest). La revisión actual del paquete es `1.14.0-5.resolute1`.
 
 ### Primera instalación
 
 1. Instala Thunderbird si aún no lo tienes. Ábrelo y deja que sincronice al menos una vez para que Birdtray encuentre los índices de las carpetas.
-2. Abre el archivo `birdtray_1.14.0-3.resolute1_amd64.deb` con Discover y pulsa **Instalar**. Si prefieres usar la terminal, ejecuta desde la carpeta de descargas:
+2. Abre el archivo `birdtray_1.14.0-5.resolute1_amd64.deb` con Discover y pulsa **Instalar**. Si prefieres usar la terminal, ejecuta desde la carpeta de descargas:
 
    ```sh
-   sudo apt install ./birdtray_1.14.0-3.resolute1_amd64.deb
+   sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
    ```
 
 3. Inicia **Birdtray** desde el menú de aplicaciones. Haz clic derecho sobre su icono en la bandeja del sistema y selecciona **Preferencias**. En la pestaña **Avanzado** de Birdtray, comprueba que **Línea de comando de Thunderbird** apunta al ejecutable. Cámbiala si Thunderbird está instalado en otra ubicación. Después, en **Birdtray → Preferencias → Supervisar**, selecciona las carpetas de Thunderbird que quieras vigilar.
@@ -37,6 +37,8 @@ El paquete **1.14.0** está destinado a **Ubuntu 26.04 Resolute (amd64)** y se p
 Si Birdtray está abierto, ciérralo desde el menú de la bandeja. Si activaste el cierre de Thunderbird al salir, también se cerrará Thunderbird. Instala el nuevo paquete con Discover o con el comando anterior y vuelve a abrir Birdtray. Se reutilizarán tus preferencias.
 
 ## Novedades de la 1.14.0
+
+La revisión **5** corrige un fallo ocasional de X11 por el que Thunderbird quedaba en la barra de tareas al minimizarse. Recupera el estado de ocultación después de restaurar la ventana por otra vía. La compilación de prueba se usó aproximadamente cinco días sin que el usuario observara de nuevo el fallo.
 
 El control de ventanas en Plasma Wayland utiliza KWin. X11 sigue disponible y ambas sesiones usan el contador con la recuperación de la vigilancia de índices introducida en la edición comunitaria. Esta versión también actualiza la interfaz en inglés y español y los metadatos del paquete.
 

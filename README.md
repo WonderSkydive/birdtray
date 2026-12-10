@@ -18,15 +18,15 @@ Birdtray shows Thunderbird's unread mail count in the system tray and lets you h
 
 ## Download and install
 
-The **1.14.0** package targets **Ubuntu 26.04 Resolute (amd64)** and was tested on Kubuntu 26.04 with Plasma 6 in X11 and Wayland sessions. Download the Debian package from [Releases](https://github.com/WonderSkydive/birdtray/releases/latest). The current package revision is `1.14.0-3.resolute1`.
+The **1.14.0** package targets **Ubuntu 26.04 Resolute (amd64)** and was tested on Kubuntu 26.04 with Plasma 6 in X11 and Wayland sessions. Download the Debian package from [Releases](https://github.com/WonderSkydive/birdtray/releases/latest). The current package revision is `1.14.0-5.resolute1`.
 
 ### First installation
 
 1. Install Thunderbird first if you do not already have it. Open it and let it sync at least once so Birdtray can find its folder indexes.
-2. Open the downloaded `birdtray_1.14.0-3.resolute1_amd64.deb` in Discover and select **Install**. For a terminal installation, run this from the download directory:
+2. Open the downloaded `birdtray_1.14.0-5.resolute1_amd64.deb` in Discover and select **Install**. For a terminal installation, run this from the download directory:
 
    ```sh
-   sudo apt install ./birdtray_1.14.0-3.resolute1_amd64.deb
+   sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
    ```
 
 3. Launch **Birdtray** from the application menu. Right-click its system tray icon and select **Preferences**. In Birdtray’s **Advanced** tab, check that **Thunderbird command line** points to your Thunderbird executable. Change it if Thunderbird is installed elsewhere. Then use **Birdtray → Preferences → Monitor** to select the folders you want to track.
@@ -37,6 +37,8 @@ The **1.14.0** package targets **Ubuntu 26.04 Resolute (amd64)** and was tested 
 Quit Birdtray from the tray menu if it is running. If you enabled the option to close Thunderbird on exit, this will close Thunderbird too. Install the new package using Discover or the command above, then reopen Birdtray. The package reuses your existing preferences.
 
 ## What's new in 1.14.0
+
+Package revision **5** fixes an occasional X11 issue where Thunderbird remained in the taskbar after minimizing. It recovers the cached hidden state after the window is restored outside Birdtray. The test build ran for approximately five days without recurrence reported by the tester.
 
 Window controls on Plasma Wayland use KWin. X11 remains supported, and both sessions use the unread counter with the index-monitoring recovery introduced in the community edition. This release also updates English and Spanish interface text and packaging metadata.
 

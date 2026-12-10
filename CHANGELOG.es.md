@@ -2,6 +2,13 @@
 
 # Cambios
 
+## 1.14.0 — Resolute — revisión de paquete 5 — 2026-12-10
+
+- Recupera la ocultación automática en X11 después de restaurar Thunderbird por otra vía.
+- Comprueba el estado visible de la ventana para actualizar el estado de ocultación guardado.
+- Añade una prueba simulada que falla con la implementación anterior.
+- Superadas las ocho pruebas automatizadas. La compilación de prueba se usó aproximadamente cinco días en Kubuntu X11 sin que el usuario observara de nuevo el fallo.
+
 ## 1.14.0 — Resolute — 2026-11-17
 
 - Añade el control de ventanas de Thunderbird en KDE Plasma Wayland y conserva X11.

@@ -2,6 +2,13 @@
 
 [Español](CHANGELOG.es.md)
 
+## 1.14.0 — Resolute — package revision 5 — 2026-12-10
+
+- Recover automatic hiding on X11 after Thunderbird is restored outside Birdtray.
+- Reconcile cached hidden state against the visible X11 window state.
+- Add a simulated regression test that fails with the preceding implementation.
+- Passed all eight automated tests. The test build was used on Kubuntu X11 for approximately five days without recurrence reported by the tester.
+
 ## 1.14.0 — Resolute — 2026-11-17
 
 - Added Thunderbird window controls for KDE Plasma Wayland alongside X11.
