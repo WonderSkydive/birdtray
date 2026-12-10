@@ -27,3 +27,14 @@ target_link_libraries(monitor_recovery birdtray_lib)
 target_compile_definitions(monitor_recovery PRIVATE FIXTURES="${CMAKE_CURRENT_SOURCE_DIR}/res")
 add_test(NAME monitor_recovery COMMAND monitor_recovery)
 set_tests_properties(monitor_recovery PROPERTIES ENVIRONMENT "QT_QPA_PLATFORM=offscreen" TIMEOUT 60)
+
+if(UNIX AND NOT APPLE)
+    add_executable(x11_hidden_recovery src/test_x11_hidden_recovery.cpp)
+    target_link_libraries(x11_hidden_recovery birdtray_lib)
+    target_link_options(x11_hidden_recovery PRIVATE
+        -Wl,--wrap=_ZN8QX11Info7displayEv
+        -Wl,--wrap=XGetWindowAttributes
+        -Wl,--wrap=XInternAtom
+        -Wl,--wrap=XGetWindowProperty)
+    add_test(NAME x11_hidden_recovery COMMAND x11_hidden_recovery)
+endif()
