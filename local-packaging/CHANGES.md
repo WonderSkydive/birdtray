@@ -1,3 +1,9 @@
+# Birdtray 1.14.0 — Debian revision 1.14.0-5.resolute1
+
+- Recover automatic hiding on X11 when Thunderbird is restored outside Birdtray.
+- Add an isolated X11 window-state regression test. All eight CTest checks pass.
+- The test build ran for approximately five days without recurrence reported by the tester.
+
 # Birdtray 1.14.0 — Ubuntu 26.04 Resolute
 
 - Adds Thunderbird window controls for KDE Plasma Wayland via KWin.
