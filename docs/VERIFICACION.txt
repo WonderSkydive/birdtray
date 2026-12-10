@@ -1,18 +1,11 @@
-Birdtray 1.14.0 — verificación de la revisión Debian 1.14.0-3.resolute1
+Birdtray 1.14.0 — revisión 1.14.0-5.resolute1
 
-Paquete para Ubuntu 26.04 Resolute (amd64).
-La integración de ventanas de Birdtray 1.14.0 se probó en Kubuntu 26.04
-con Plasma 6 en sesiones X11 y Wayland.
+La corrección se preparó el 5 de diciembre de 2026. El 10 de diciembre el
+usuario informó de unos cinco días sin repetición del fallo en X11.
 
-Pruebas automatizadas de la revisión 3 (CTest, Qt en modo offscreen):
-  PASS  MailMorkParser.correctUnreadCount
-  PASS  UtilsTest.formatGithubMarkdown_mentions
-  PASS  UtilsTest.formatGithubMarkdown_links
-  PASS  UtilsTest.orderedMapStorage
-  PASS  UtilsTest.orderedMapOrder
-  PASS  UtilsTest.orderedMapClear
-  PASS  monitor_recovery
+La prueba x11_hidden_recovery reproduce un estado oculto desactualizado
+tras una restauración externa y verifica que se recupera la detección de
+la siguiente minimización. La implementación anterior falla en dos
+comprobaciones. La corrección supera las cinco comprobaciones del caso.
 
-Resultado: 7 de 7 pruebas superadas.
-También se verificaron las sumas SHA-256 del paquete Debian y del archivo
-de fuentes descargados de la publicación de GitHub.
+Las ocho pruebas automatizadas se ejecutan antes de empaquetar.
