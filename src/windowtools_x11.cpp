@@ -444,6 +444,20 @@ bool WindowTools_X11::hide()
 
 bool WindowTools_X11::isHidden()
 {
+    if (mHiddenStateCounter == 2) {
+        XWindowAttributes attributes;
+        Display *display = QX11Info::display();
+        // Thunderbird can be restored by a notification or another application.
+        // Reconcile our cached state before handling the next minimization.
+        if (XGetWindowAttributes(display, mWinId, &attributes)
+                && attributes.map_state == IsViewable
+                && !checkWindowState(display, mWinId, "_NET_WM_STATE_HIDDEN")) {
+            mHiddenStateCounter = 0;
+            Log::debug("X11 window shown externally; reset cached hidden state");
+            emit onWindowShown();
+            return false;
+        }
+    }
     return mHiddenStateCounter == 2 && mWinId != activeWindow( QX11Info::display() );
 }
 
@@ -500,6 +514,9 @@ void WindowTools_X11::doHide()
 
 void WindowTools_X11::timerWindowState()
 {
+    if (mHiddenStateCounter == 2)
+        isHidden();
+
     if (mWinId == None || !BirdtrayApp::get()->getSettings()->mHideWhenMinimized) {
         return;
     }
