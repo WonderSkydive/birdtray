@@ -1,0 +1,66 @@
+name: Birdtray clean package test
+on:
+  workflow_dispatch:
+permissions: {}
+
+jobs:
+  clean-package:
+    runs-on: ubuntu-26.04
+    timeout-minutes: 20
+    container:
+      image: ubuntu:26.04
+    env:
+      DEBIAN_FRONTEND: noninteractive
+    steps:
+      - name: Confirm clean Resolute amd64 environment
+        shell: bash
+        run: |
+          set -euo pipefail
+          cat /etc/os-release
+          . /etc/os-release
+          test "$VERSION_CODENAME" = resolute
+          test "$(dpkg --print-architecture)" = amd64
+          if dpkg-query -W birdtray >/dev/null 2>&1; then
+            echo 'Birdtray is already present in the base image'
+            exit 1
+          fi
+          apt-get update
+          apt-get install -y --no-install-recommends ca-certificates curl
+      - name: Download and verify published revision 5
+        shell: bash
+        run: |
+          set -euo pipefail
+          curl --fail --location --retry 2 --max-time 120 \
+            'https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb' \
+            -o /tmp/birdtray_1.14.0-5.resolute1_amd64.deb
+          echo '4ef760fba01802a581508d318d4288103c51f23e5e16add88bd8eced395416a6  /tmp/birdtray_1.14.0-5.resolute1_amd64.deb' | sha256sum --check
+      - name: Install and verify configured dependencies
+        shell: bash
+        run: |
+          set -euo pipefail
+          apt-get install -y /tmp/birdtray_1.14.0-5.resolute1_amd64.deb
+          test "$(dpkg-query -W -f='${Version}' birdtray)" = '1.14.0-5.resolute1'
+          test "$(dpkg-query -W -f='${Status}' birdtray)" = 'install ok installed'
+          apt-get check
+          test -z "$(dpkg --audit)"
+          test -z "$(dpkg -V birdtray)"
+          test -x /usr/bin/birdtray
+          test -f /usr/share/applications/com.ulduzsoft.Birdtray.desktop
+          ldd /usr/bin/birdtray | tee /tmp/birdtray-ldd.txt
+          if grep -F 'not found' /tmp/birdtray-ldd.txt; then exit 1; fi
+          echo 'PASS: clean APT installation, dependency configuration, packaged files and shared libraries'
+      - name: Remove package and verify retained test preferences
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p /tmp/birdtray-test-home/.config
+          printf '[General]\nTestPreference=preserve\n' > /tmp/birdtray-test-home/.config/birdtrayrc
+          sha256sum /tmp/birdtray-test-home/.config/birdtrayrc > /tmp/birdtray-preferences.sha256
+          apt-get remove -y birdtray
+          if [ -e /usr/bin/birdtray ] || [ -e /usr/share/applications/com.ulduzsoft.Birdtray.desktop ]; then exit 1; fi
+          status=$(dpkg-query -W -f='${Status}' birdtray 2>/dev/null || true)
+          test "$status" != 'install ok installed'
+          sha256sum --check /tmp/birdtray-preferences.sha256
+          apt-get check
+          test -z "$(dpkg --audit)"
+          echo 'PASS: package removal; synthetic preferences preserved; dependencies consistent'
