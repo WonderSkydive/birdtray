@@ -38,12 +38,18 @@ jobs:
         shell: bash
         run: |
           set -euo pipefail
-          apt-get install -y /tmp/birdtray_1.14.0-5.resolute1_amd64.deb
+          apt-get -o 'DPkg::Options::=--path-include=/usr/share/doc/birdtray' \
+            -o 'DPkg::Options::=--path-include=/usr/share/doc/birdtray/*' \
+            install -y /tmp/birdtray_1.14.0-5.resolute1_amd64.deb
           test "$(dpkg-query -W -f='${Version}' birdtray)" = '1.14.0-5.resolute1'
           test "$(dpkg-query -W -f='${Status}' birdtray)" = 'install ok installed'
           apt-get check
-          test -z "$(dpkg --audit)"
-          test -z "$(dpkg -V birdtray)"
+          dpkg --audit | tee /tmp/dpkg-audit.txt
+          test ! -s /tmp/dpkg-audit.txt
+          dpkg -V birdtray | tee /tmp/birdtray-verify.txt
+          test ! -s /tmp/birdtray-verify.txt
+          test -f /usr/share/doc/birdtray/copyright
+          test -f /usr/share/doc/birdtray/CHANGES.md
           test -x /usr/bin/birdtray
           test -f /usr/share/applications/com.ulduzsoft.Birdtray.desktop
           ldd /usr/bin/birdtray | tee /tmp/birdtray-ldd.txt
