@@ -86,8 +86,8 @@ jobs:
           app=$(realpath "$1")
           key=$(realpath "$2")
           out=$(realpath -m "$3")
-          uri=${4:-https:///tmp/fixture/repo/}
-          case "$uri" in https:///tmp/fixture/repo/|file:/tmp/fixture/repo/) ;; *) exit 2;; esac
+          uri=${4:-https://wonderskydive.github.io/birdtray/apt/}
+          case "$uri" in https://wonderskydive.github.io/birdtray/apt/|file:/tmp/fixture/repo/) ;; *) exit 2;; esac
           test "$(dpkg-deb -f "$app" Package)" = birdtray
           test "$(dpkg-deb -f "$app" Architecture)" = amd64
           test "$(dpkg-deb -f "$key" Package)" = birdtray-archive-keyring
@@ -234,19 +234,33 @@ jobs:
           sleep 2
           index
           refresh
-          apt-get -yqq install --no-install-recommends dbus packagekit-tools > /tmp/pk.log
+          apt-get -yqq install --no-install-recommends dbus packagekit python3-gi gir1.2-packagekitglib-1.0 polkitd > /tmp/pk.log
           mkdir -p /run/dbus
           dbus-uuidgen --ensure
           dbus-daemon --system --fork
           /usr/libexec/packagekitd > /tmp/daemon.log 2>&1 &
           sleep 3
-          pkcon backend-details
-          pkcon -y -p install-local "$PWD/combined.deb"
-          test -L "$source"
-          echo 'PASS PackageKit local install'
-          pkcon -y -p refresh force > /tmp/pkrefresh || { tail /tmp/pkrefresh; exit 1; }
-          pkcon -p get-updates | grep birdtray
-          pkcon -y -p update birdtray > /tmp/pkupdate || { tail /tmp/pkupdate; exit 1; }
+          pkgcli backend
+          python3 -u - <<'PY'
+          import os,gi
+          gi.require_version("PackageKitGlib","1.0")
+          from gi.repository import PackageKitGlib as p
+          client=p.Client()
+          def tx(op,*args):
+              r=op(*args,None,lambda *a: None,None)
+              err=r.get_error_code()
+              if err: raise RuntimeError(err.get_details())
+              assert r.get_exit_code()==p.ExitEnum.SUCCESS, r.get_exit_code()
+              return r
+          tx(client.install_files,0,[os.path.abspath("combined.deb")])
+          assert os.path.islink("/etc/apt/sources.list.d/birdtray.sources")
+          print("PASS PackageKit local install")
+          tx(client.refresh_cache,True)
+          ids=[a.get_id() for a in tx(client.get_updates,0).get_package_array() if a.get_name()=="birdtray"]
+          print("PackageKit candidates",ids)
+          assert len(ids)==1 and "+repo2;" in ids[0]
+          tx(client.update_packages,1<<int(p.TransactionFlagEnum.ONLY_TRUSTED),ids)
+          PY
           test "$(version birdtray)" = 1.14.0-5.resolute1+repo2
           test "$(version birdtray-archive-keyring)" = 2
           echo 'PASS PackageKit transition'
