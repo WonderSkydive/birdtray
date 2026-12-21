@@ -48,16 +48,7 @@ jobs:
           Description: Disposable verification key
           CONTROL
           dpkg-deb -b key "$repo/pool/key.deb"
-          for i in 1 2; do
-            d=build$i
-            dpkg-deb -R app.deb "$d"
-            mkdir -p "$d/usr/share/birdtray"
-            sed -i "/^Version:/s/$/+repo$i/" "$d/DEBIAN/control"
-            signed=$ring
-            if [ "$i" = 1 ]; then
-              cp test.gpg "$d$boot"
-              signed=$boot
-              cat > "$d/DEBIAN/postinst" <<'POSTINST'
+          cat > postinst <<'POSTINST'
           #!/bin/sh
           set -eu
           [ "$1" = configure ] || exit 0
@@ -74,11 +65,7 @@ jobs:
           mkdir -p "$dir"
           ln -sT ../../../usr/share/birdtray/repository.sources "$link"
           POSTINST
-              chmod 755 "$d/DEBIAN/postinst"
-            else
-              sed -i 's/^Depends: /Depends: birdtray-archive-keyring (>= 2), /' "$d/DEBIAN/control"
-            fi
-            cat > "$d/DEBIAN/postrm" <<'POSTRM'
+          cat > postrm <<'POSTRM'
           #!/bin/sh
           set -eu
           case "$1" in
@@ -91,12 +78,68 @@ jobs:
               rm -- "$link"
           fi
           POSTRM
-            chmod 755 "$d/DEBIAN/postrm"
-            printf 'Types: deb\nURIs: file:%s/\nSuites: resolute\nComponents: main\nArchitectures: amd64\nSigned-By: %s\n' "$repo" "$signed" > "$d$target"
-            (cd "$d"; find usr/share/birdtray -type f | sort | xargs -r md5sum >> DEBIAN/md5sums)
+          cat > variantes.sh <<'VARIANTES'
+          #!/bin/bash
+          # Ensayo aislado. Solo genera archivos, nunca instala o publica.
+          set -euo pipefail
+          here=$(dirname "$(realpath "$0")")
+          app=$(realpath "$1")
+          key=$(realpath "$2")
+          out=$(realpath -m "$3")
+          uri=${4:-https:///tmp/fixture/repo/}
+          case "$uri" in https:///tmp/fixture/repo/|file:/tmp/fixture/repo/) ;; *) exit 2;; esac
+          test "$(dpkg-deb -f "$app" Package)" = birdtray
+          test "$(dpkg-deb -f "$app" Architecture)" = amd64
+          test "$(dpkg-deb -f "$key" Package)" = birdtray-archive-keyring
+          test "$(dpkg-deb -f "$key" Architecture)" = all
+          ver=$(dpkg-deb -f "$app" Version)
+          kv=$(dpkg-deb -f "$key" Version)
+          [[ "$ver" =~ ^[0-9.]+-[0-9]+\.resolute[0-9]+$ && "$kv" =~ ^[0-9]+$ ]]
+          export SOURCE_DATE_EPOCH=$(dpkg-deb --fsys-tarfile "$app" | tar -tv --full-time --utc | awk 'NR==1 {print $4" "$5}' | xargs -I{} date -ud '{}' +%s)
+          [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]]
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          ring=/usr/share/keyrings/birdtray-archive-keyring.gpg
+          boot=/usr/share/birdtray/initial-archive-keyring.gpg
+          target=/usr/share/birdtray/repository.sources
+          dpkg-deb -x "$key" "$tmp/key"
+          test -s "$tmp/key$ring"
+          mkdir "$out"
+          mkdir "$out"/{directa,con-apt,indice}
+          cp "$app" "$out/directa/birdtray_${ver}_amd64.deb"
+          cp "$key" "$out/indice/birdtray-archive-keyring_${kv}_all.deb"
+          for i in 1 2; do
+           d="$tmp/build$i"
+           dpkg-deb -R "$app" "$d"
+           test -z "$(find "$d/DEBIAN" ! -name DEBIAN ! -name control ! -name md5sums -print)"
+           mkdir -p "$d/usr/share/birdtray"
+           sed -i "/^Version:/s/$/+repo$i/" "$d/DEBIAN/control"
+           signed=$ring
+           folder=indice
+           if [ "$i" = 1 ]; then
+             folder=con-apt
+             cp "$tmp/key$ring" "$d$boot"
+             signed=$boot
+             install -m755 "$here/postinst" "$d/DEBIAN/postinst"
+             sed -i 's/^Description:.*/Description: Birdtray for Thunderbird with APT repository/' "$d/DEBIAN/control"
+           else
+             sed -i "s/^Depends: /Depends: birdtray-archive-keyring (>= $kv), /" "$d/DEBIAN/control"
+           fi
+           install -m755 "$here/postrm" "$d/DEBIAN/postrm"
+           printf 'Types: deb\nURIs: %s\nSuites: resolute\nComponents: main\nArchitectures: amd64\nSigned-By: %s\n' "$uri" "$signed" > "$d$target"
+           (cd "$d"; find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+           dpkg-deb --root-owner-group -b "$d" "$out/$folder/birdtray_${ver}+repo${i}_amd64.deb"
           done
-          dpkg-deb -b build1 combined.deb
-          dpkg-deb -b build2 "$repo/pool/update.deb"
+          (cd "$out"; sha256sum */*.deb > SHA256SUMS)
+          VARIANTES
+          for pass in one two; do bash variantes.sh app.deb "$repo/pool/key.deb" "$pass" "file:$repo/"; done
+          diff -qr one two
+          echo 'PASS repeatable builds'
+          cp one/con-apt/*.deb combined.deb
+          cp one/indice/birdtray_*.deb "$repo/pool/update.deb"
+          dpkg-deb -x "$repo/pool/update.deb" build2
+          signer=$(gpg --with-colons --list-keys | awk -F: '$1=="fpr"{print $10;exit}')
+          old=$signer
           index(){
            (cd "$repo"
            apt-ftparchive packages pool > "$bin/Packages"
@@ -104,7 +147,7 @@ jobs:
            rm -f "$dist/InRelease" "$dist/Release"
            apt-ftparchive -o APT::FTPArchive::Release::Suite=resolute -o APT::FTPArchive::Release::Codename=resolute -o APT::FTPArchive::Release::Components=main -o APT::FTPArchive::Release::Architectures=amd64 release "$dist" > ../Release
            mv ../Release "$dist/"
-           gpg --batch --digest-algo SHA256 --clearsign -o "$dist/InRelease" "$dist/Release")
+           gpg --batch --local-user "$signer!" --digest-algo SHA256 --clearsign -o "$dist/InRelease" "$dist/Release")
           }
           index
           install_pkg(){ apt-get -y --no-install-recommends install "$@" > /tmp/install.log || { tail -50 /tmp/install.log; exit 1; }; tail -4 /tmp/install.log; }
@@ -130,6 +173,10 @@ jobs:
           cmp "$ring" test.gpg
           refresh
           echo 'PASS signed transition and new keyring dependency'
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-gen-key 'Replacement CI <second@example.invalid>' ed25519 sign 1d
+          next=$(gpg --with-colons --list-keys second@example.invalid | awk -F: '$1=="fpr"{print $10;exit}')
+          test -n "$next" && test "$next" != "$old" || exit 1
+          gpg --export "$old" "$next" > "key$ring"
           sed -i 's/Version: 2/Version: 3/' key/DEBIAN/control
           dpkg-deb -b key "$repo/pool/key.deb"
           index
@@ -137,7 +184,26 @@ jobs:
           install_pkg --only-upgrade birdtray-archive-keyring
           test "$(version birdtray-archive-keyring)" = 3
           refresh
-          echo 'PASS independent keyring package upgrade (same disposable key)'
+          cmp "$ring" "key$ring"
+          signer=$next
+          sleep 2
+          index
+          if gpgv --keyring "$PWD/test.gpg" "$dist/InRelease"; then exit 1; fi
+          gpgv --keyring "$ring" --status-fd 1 "$dist/InRelease" | grep "VALIDSIG $next "
+          refresh
+          echo 'PASS old-only key rejected and new signer accepted by APT'
+          gpg --export "$next" > "key$ring"
+          sed -i 's/Version: 3/Version: 4/' key/DEBIAN/control
+          dpkg-deb -b key "$repo/pool/key.deb"
+          sleep 2
+          index
+          refresh
+          install_pkg --only-upgrade birdtray-archive-keyring
+          test "$(version birdtray-archive-keyring)" = 4
+          cmp "$ring" "key$ring"
+          refresh
+          echo 'PASS removal of original public key'
+          
           apt-get remove -y birdtray
           test ! -L "$source" && test ! -f "$source" || exit 1
           refresh
@@ -158,3 +224,29 @@ jobs:
           cmp "$source" "build2$target"
           refresh
           echo 'PASS manual configuration retained'
+          
+          apt-get purge -y birdtray-archive-keyring
+          rm "$source"
+          cp test.gpg "key$ring"
+          sed -i 's/Version: 4/Version: 2/' key/DEBIAN/control
+          dpkg-deb -b key "$repo/pool/key.deb"
+          signer=$old
+          sleep 2
+          index
+          refresh
+          apt-get -yqq install --no-install-recommends dbus packagekit-tools > /tmp/pk.log
+          mkdir -p /run/dbus
+          dbus-uuidgen --ensure
+          dbus-daemon --system --fork
+          /usr/libexec/packagekitd > /tmp/daemon.log 2>&1 &
+          sleep 3
+          pkcon backend-details
+          pkcon -y -p install-local "$PWD/combined.deb"
+          test -L "$source"
+          echo 'PASS PackageKit local install'
+          pkcon -y -p refresh force > /tmp/pkrefresh || { tail /tmp/pkrefresh; exit 1; }
+          pkcon -p get-updates | grep birdtray
+          pkcon -y -p update birdtray > /tmp/pkupdate || { tail /tmp/pkupdate; exit 1; }
+          test "$(version birdtray)" = 1.14.0-5.resolute1+repo2
+          test "$(version birdtray-archive-keyring)" = 2
+          echo 'PASS PackageKit transition'
