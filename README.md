@@ -20,7 +20,7 @@ System tray · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tra
 
 ## Download and install
 
-The **1.14.0** package targets **Ubuntu 26.04 Resolute (amd64)** and was tested on Kubuntu 26.04 with Plasma 6 in X11 and Wayland sessions. Download the Debian package from [Releases](https://github.com/WonderSkydive/birdtray/releases/latest). The current package revision is `1.14.0-5.resolute1`.
+Community edition of Birdtray for **Ubuntu 26.04 Resolute (amd64)**, with support for **X11 and KDE Plasma Wayland**. Download the Debian package from [Releases](https://github.com/WonderSkydive/birdtray/releases/latest). The current package revision is `1.14.0-5.resolute1`.
 
 ### Signed APT repository
 
@@ -31,6 +31,8 @@ sudo apt update && sudo apt install --only-upgrade birdtray birdtray-archive-key
 ```
 
 ### First installation via direct download
+
+The standalone `.deb` does not add the APT repository. Unless you add it separately, download new versions manually.
 
 1. Install Thunderbird first if you do not already have it. Open it and let it sync at least once so Birdtray can find its folder indexes.
 2. Open the downloaded `birdtray_1.14.0-5.resolute1_amd64.deb` in Discover and select **Install**. For a terminal installation, run this from the download directory:
