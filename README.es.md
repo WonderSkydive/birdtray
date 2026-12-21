@@ -1,6 +1,6 @@
 # Birdtray para Thunderbird — X11 y Plasma Wayland
 
-[English](README.md)
+[English](README.md) · [Web](https://wonderskydive.github.io/birdtray/) · [Descargas](https://wonderskydive.github.io/birdtray/#downloads) · [Instalar con APT](https://wonderskydive.github.io/birdtray/#apt)
 
 Birdtray muestra los mensajes sin leer de Thunderbird en la bandeja del sistema y permite ocultar o restaurar su ventana. Esta edición comunitaria funciona en **X11 y KDE Plasma Wayland** sin extensiones de Thunderbird.
 
@@ -14,13 +14,23 @@ Birdtray muestra los mensajes sin leer de Thunderbird en la bandeja del sistema 
 
 ## Captura de pantalla
 
-![Preferencias de Birdtray en KDE Plasma](screenshots/birdtray-settings.png)
+[![Preferencias de Birdtray 1.14.0 en KDE Plasma](https://wonderskydive.github.io/birdtray/assets/birdtray-general.png)](https://wonderskydive.github.io/birdtray/#features)
+
+Bandeja del sistema · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tray-empty.png) Sin mensajes pendientes · ![3](https://wonderskydive.github.io/birdtray/assets/birdtray-tray.png) 3 mensajes sin leer
 
 ## Descarga e instalación
 
 El paquete **1.14.0** está destinado a **Ubuntu 26.04 Resolute (amd64)** y se probó en Kubuntu 26.04 con Plasma 6 en sesiones X11 y Wayland. Descarga el paquete Debian desde [Publicaciones](https://github.com/WonderSkydive/birdtray/releases/latest). La revisión actual del paquete es `1.14.0-5.resolute1`.
 
-### Primera instalación
+### Repositorio APT firmado
+
+Para recibir actualizaciones mediante APT o Discover, [añade el repositorio comunitario](https://wonderskydive.github.io/birdtray/#apt). Este paso también sirve si ya instalaste el archivo `.deb`. Después, usa Discover o ejecuta
+
+```bash
+sudo apt update && sudo apt install --only-upgrade birdtray birdtray-archive-keyring
+```
+
+### Primera instalación mediante descarga directa
 
 1. Instala Thunderbird si aún no lo tienes. Ábrelo y deja que sincronice al menos una vez para que Birdtray encuentre los índices de las carpetas.
 2. Abre el archivo `birdtray_1.14.0-5.resolute1_amd64.deb` con Discover y pulsa **Instalar**. Si prefieres usar la terminal, ejecuta desde la carpeta de descargas:
@@ -32,7 +42,7 @@ El paquete **1.14.0** está destinado a **Ubuntu 26.04 Resolute (amd64)** y se p
 3. Inicia **Birdtray** desde el menú de aplicaciones. Haz clic derecho sobre su icono en la bandeja del sistema y selecciona **Preferencias**. En la pestaña **Avanzado** de Birdtray, comprueba que **Línea de comando de Thunderbird** apunta al ejecutable. Cámbiala si Thunderbird está instalado en otra ubicación. Después, en **Birdtray → Preferencias → Supervisar**, selecciona las carpetas de Thunderbird que quieras vigilar.
 4. En la pestaña **Ocultar**, elige si el icono de la bandeja debe ocultar o restaurar Thunderbird y si quieres ocultar su ventana al minimizarla.
 
-### Actualizar una instalación existente
+### Actualizar una instalación existente (.deb)
 
 Si Birdtray está abierto, ciérralo desde el menú de la bandeja. Si activaste el cierre de Thunderbird al salir, también se cerrará Thunderbird. Instala el nuevo paquete con Discover o con el comando anterior y vuelve a abrir Birdtray. Se reutilizarán tus preferencias.
 
