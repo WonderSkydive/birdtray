@@ -1,0 +1,163 @@
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+Failed to create stream fd: Operation not permitted
+name: Combined Birdtray APT test
+on:
+  push:
+    branches: [ci/combined-apt-r5]
+    paths: [.github/workflows/test-combined-r5.yml]
+permissions: {}
+jobs:
+  combined:
+    runs-on: ubuntu-24.04
+    container: ubuntu:26.04
+    timeout-minutes: 12
+    steps:
+      - name: Test temporary signed repository on Ubuntu Resolute
+        shell: bash
+        run: |
+          set -euo pipefail
+          export DEBIAN_FRONTEND=noninteractive
+          . /etc/os-release
+          test "$VERSION_ID" = 26.04
+          test "$(dpkg --print-architecture)" = amd64
+          test ! -e /usr/bin/birdtray
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent || true; rm -rf "$GNUPGHOME"' EXIT
+          echo 'path-include=/usr/share/doc/birdtray/*' >/etc/dpkg/dpkg.cfg.d/99birdtray
+          apt-get update -qq
+          apt-get install -yqq --no-install-recommends curl ca-certificates gpg gpg-agent apt-utils > /tmp/tools.log
+          mkdir /tmp/fixture
+          cd /tmp/fixture
+          curl -fsSL --retry 3 https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb -o app.deb
+          echo '4ef760fba01802a581508d318d4288103c51f23e5e16add88bd8eced395416a6  app.deb' | sha256sum -c -
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-gen-key 'Disposable CI <ci@example.invalid>' ed25519 sign 1d
+          gpg --export > test.gpg
+          repo=/tmp/fixture/repo
+          dist=$repo/dists/resolute
+          bin=$dist/main/binary-amd64
+          mkdir -p "$bin" "$repo/pool"
+          ring=/usr/share/keyrings/birdtray-archive-keyring.gpg
+          boot=/usr/share/birdtray/initial-archive-keyring.gpg
+          source=/etc/apt/sources.list.d/birdtray.sources
+          target=/usr/share/birdtray/repository.sources
+          mkdir -p key/DEBIAN key/usr/share/keyrings
+          cp test.gpg "key$ring"
+          cat > key/DEBIAN/control <<'CONTROL'
+          Package: birdtray-archive-keyring
+          Version: 2
+          Architecture: all
+          Maintainer: CI <ci@example.invalid>
+          Description: Disposable verification key
+          CONTROL
+          dpkg-deb -b key "$repo/pool/key.deb"
+          for i in 1 2; do
+            d=build$i
+            dpkg-deb -R app.deb "$d"
+            mkdir -p "$d/usr/share/birdtray"
+            sed -i "/^Version:/s/$/+repo$i/" "$d/DEBIAN/control"
+            signed=$ring
+            if [ "$i" = 1 ]; then
+              cp test.gpg "$d$boot"
+              signed=$boot
+              cat > "$d/DEBIAN/postinst" <<'POSTINST'
+          #!/bin/sh
+          set -eu
+          [ "$1" = configure ] || exit 0
+          dir="${DPKG_ROOT:-}/etc/apt/sources.list.d"
+          link="$dir/birdtray.sources"
+          # Keep an existing entry (including a disabled or broken symlink) untouched.
+          if [ -e "$link" ] || [ -L "$link" ]; then exit 0; fi
+          for f in "${DPKG_ROOT:-}/etc/apt/sources.list" "$dir"/*.list "$dir"/*.sources; do
+              [ -f "$f" ] || continue
+              if grep -Fqi '/tmp/fixture/repo' "$f"; then exit 0; else
+                  [ "$?" = 1 ] || exit 1
+              fi
+          done
+          mkdir -p "$dir"
+          ln -sT ../../../usr/share/birdtray/repository.sources "$link"
+          POSTINST
+              chmod 755 "$d/DEBIAN/postinst"
+            else
+              sed -i 's/^Depends: /Depends: birdtray-archive-keyring (>= 2), /' "$d/DEBIAN/control"
+            fi
+            cat > "$d/DEBIAN/postrm" <<'POSTRM'
+          #!/bin/sh
+          set -eu
+          case "$1" in
+              remove|purge|disappear|abort-install) ;;
+              upgrade) case "${2:-}" in *+repo[0-9]*) exit 0 ;; esac ;;
+              *) exit 0 ;;
+          esac
+          link="${DPKG_ROOT:-}/etc/apt/sources.list.d/birdtray.sources"
+          if [ -L "$link" ] && [ "$(readlink "$link")" = ../../../usr/share/birdtray/repository.sources ]; then
+              rm -- "$link"
+          fi
+          POSTRM
+            chmod 755 "$d/DEBIAN/postrm"
+            printf 'Types: deb\nURIs: file:%s/\nSuites: resolute\nComponents: main\nArchitectures: amd64\nSigned-By: %s\n' "$repo" "$signed" > "$d$target"
+            (cd "$d"; find usr/share/birdtray -type f | sort | xargs -r md5sum >> DEBIAN/md5sums)
+          done
+          dpkg-deb -b build1 combined.deb
+          dpkg-deb -b build2 "$repo/pool/update.deb"
+          index(){
+           (cd "$repo"
+           apt-ftparchive packages pool > "$bin/Packages"
+           gzip -nc "$bin/Packages" > "$bin/Packages.gz"
+           rm -f "$dist/InRelease" "$dist/Release"
+           apt-ftparchive -o APT::FTPArchive::Release::Suite=resolute -o APT::FTPArchive::Release::Codename=resolute -o APT::FTPArchive::Release::Components=main -o APT::FTPArchive::Release::Architectures=amd64 release "$dist" > ../Release
+           mv ../Release "$dist/"
+           gpg --batch --digest-algo SHA256 --clearsign -o "$dist/InRelease" "$dist/Release")
+          }
+          index
+          install_pkg(){ apt-get -y --no-install-recommends install "$@" > /tmp/install.log || { tail -50 /tmp/install.log; exit 1; }; tail -4 /tmp/install.log; }
+          refresh(){ apt-get -o APT::Update::Error-Mode=any update -qq; }
+          version(){ dpkg-query -W -f='${Version}' "$1"; }
+          install_pkg ./combined.deb
+          test -L "$source"
+          test -f "$boot"
+          test ! -e "$ring"
+          test -x /usr/bin/birdtray
+          apt-get check
+          ldd /usr/bin/birdtray > /tmp/libs
+          if grep 'not found' /tmp/libs; then exit 1; fi
+          echo 'PASS clean bootstrap + real dependencies'
+          refresh
+          apt-cache policy birdtray birdtray-archive-keyring
+          apt-get -s upgrade |grep birdtray || true
+          apt -s upgrade |grep birdtray || true
+          install_pkg --only-upgrade birdtray
+          test "$(version birdtray)" = 1.14.0-5.resolute1+repo2
+          test "$(version birdtray-archive-keyring)" = 2
+          test ! -e "$boot"
+          cmp "$ring" test.gpg
+          refresh
+          echo 'PASS signed transition and new keyring dependency'
+          sed -i 's/Version: 2/Version: 3/' key/DEBIAN/control
+          dpkg-deb -b key "$repo/pool/key.deb"
+          index
+          refresh
+          install_pkg --only-upgrade birdtray-archive-keyring
+          test "$(version birdtray-archive-keyring)" = 3
+          refresh
+          echo 'PASS independent keyring package upgrade (same disposable key)'
+          apt-get remove -y birdtray
+          test ! -L "$source" && test ! -f "$source" || exit 1
+          refresh
+          echo 'PASS remove'
+          apt-get purge -y birdtray birdtray-archive-keyring
+          install_pkg ./app.deb
+          install_pkg ./combined.deb
+          test -L "$source"
+          apt-get purge -y birdtray
+          test ! -L "$source"
+          echo 'PASS standalone to combined and purge'
+          install_pkg ./repo/pool/key.deb
+          cp "build2$target" "$source"
+          install_pkg ./combined.deb
+          refresh
+          install_pkg --only-upgrade birdtray
+          apt-get purge -y birdtray
+          cmp "$source" "build2$target"
+          refresh
+          echo 'PASS manual configuration retained'
