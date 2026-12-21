@@ -1,0 +1,3 @@
+birdtray_1.14.0-5.resolute1_amd64.deb
+https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray-1.14.0-resolute-r5-sources.tar.gz
+SHA256 c36fbd6456fba1889740d4389978708c0da939c64e8bd6ec3efec84c6c9e2f6e

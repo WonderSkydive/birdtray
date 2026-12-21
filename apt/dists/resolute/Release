@@ -1,0 +1,13 @@
+Origin: WonderSkydive Birdtray
+Label: Birdtray community
+Suite: resolute
+Codename: resolute
+Architectures: amd64
+Components: main
+Acquire-By-Hash: yes
+Date: Mon, 21 Dec 2026 14:25:01 +0000
+Valid-Until: Sun, 21 Mar 2027 14:25:01 +0000
+Description: Birdtray community packages for Ubuntu 26.04 Resolute
+SHA256:
+ fb5b01b9b2fa0b98bd3e6d8d0bd320d8673fa4964787bfe2e315008e78b4c392             1417 main/binary-amd64/Packages
+ 0d4aebb72c082a4b1bc8af88fa37803fc842aa03ff8554dac8ca66cf9635c5a2              699 main/binary-amd64/Packages.gz
