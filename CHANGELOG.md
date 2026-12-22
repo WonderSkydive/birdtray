@@ -22,6 +22,8 @@
 
 ## 1.14.0 — Resolute — package revision 5 — 2026-12-10
 
+This revision supports both **KDE Plasma Wayland and X11**. Window controls through KWin on Wayland were introduced on November 17. The fix in this revision applies specifically to X11.
+
 - Recover automatic hiding on X11 after Thunderbird is restored outside Birdtray.
 - Reconcile cached hidden state against the visible X11 window state.
 - Add a simulated regression test that fails with the preceding implementation.

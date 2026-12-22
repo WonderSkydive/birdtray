@@ -22,6 +22,8 @@
 
 ## 1.14.0 — Resolute — revisión de paquete 5 — 2026-12-10
 
+Esta revisión mantiene la compatibilidad con **KDE Plasma Wayland y X11**. El control de ventanas mediante KWin en Wayland se incorporó el 17 de noviembre. La corrección de esta revisión afecta específicamente a X11.
+
 - Recupera la ocultación automática en X11 después de restaurar Thunderbird por otra vía.
 - Comprueba el estado visible de la ventana para actualizar el estado de ocultación guardado.
 - Añade una prueba simulada que falla con la implementación anterior.
