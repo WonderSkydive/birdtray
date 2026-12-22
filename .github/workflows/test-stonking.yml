@@ -1,0 +1,40 @@
+name: Birdtray Ubuntu 26.10 compatibility check
+on:
+  push:
+    branches: [ci/stonking-r5]
+permissions: {}
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 18
+    steps:
+      - name: Fetch verified source and build on Ubuntu 26.10 amd64
+        run: |
+          set -eu
+          curl -fsSL https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray-1.14.0-resolute-r5-sources.tar.gz -o src.tgz
+          echo 'c36fbd6456fba1889740d4389978708c0da939c64e8bd6ec3efec84c6c9e2f6e  src.tgz' | sha256sum -c -
+          docker run --rm -i -v "$PWD:/work" -w /work ubuntu:26.10 bash -se <<'BUILD'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential cmake qtbase5-dev libqt5svg5-dev libqt5x11extras5-dev qttools5-dev qttools5-dev-tools libx11-dev libx11-xcb-dev libgtest-dev libgmock-dev python3 nodejs
+          tar xf src.tgz --strip-components=1
+          sed -i 's/5.resolute1/5.stonking1~ci1/;s/Ubuntu 26.04/Ubuntu 26.10/' local-packaging/control
+          cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_RPATH=ON -DBUILD_WITH_TESTS=ON
+          cmake --build build -j3
+          mkdir -m700 runtime
+          XDG_RUNTIME_DIR="$PWD/runtime" QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure
+          node tests/kwin/test-window-actions.js
+          python3 local-packaging/package.py build test.deb
+          BUILD
+      - name: Install and remove in a second clean container
+        run: |
+          docker run --rm -i -v "$PWD/test.deb:/test.deb:ro" ubuntu:26.10 bash -se <<'TEST'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends /test.deb
+          dpkg -s birdtray | grep 'Status: install ok installed'
+          ldd /usr/bin/birdtray > /tmp/linked
+          if grep 'not found' /tmp/linked; then exit 1; fi
+          apt-get remove -y birdtray
+          test ! -e /usr/bin/birdtray
+          TEST
