@@ -18,7 +18,7 @@ jobs:
           apt-get update
           apt-get install -y --no-install-recommends build-essential cmake qtbase5-dev libqt5svg5-dev libqt5x11extras5-dev qttools5-dev qttools5-dev-tools libx11-dev libx11-xcb-dev libgtest-dev libgmock-dev python3 nodejs
           tar xf src.tgz --strip-components=1
-          sed -i 's/5.resolute1/5.stonking1~ci1/;s/Ubuntu 26.04/Ubuntu 26.10/' local-packaging/control
+          sed -i 's/5.resolute1/5.stonking1/;s/Ubuntu 26.04/Ubuntu 26.10/' local-packaging/control
           cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_RPATH=ON -DBUILD_WITH_TESTS=ON
           cmake --build build -j3
           mkdir -m700 runtime
@@ -37,4 +37,156 @@ jobs:
           if grep 'not found' /tmp/linked; then exit 1; fi
           apt-get remove -y birdtray
           test ! -e /usr/bin/birdtray
+          TEST
+      - name: Validate signed Stonking repository transition in a fresh container
+        run: |
+          set -euo pipefail
+          mkdir fixture
+          cd fixture
+          cat > variantes.sh <<'FILE'
+          Failed to create stream fd: Operation not permitted
+          Failed to create stream fd: Operation not permitted
+          Failed to create stream fd: Operation not permitted
+          #!/bin/bash
+          # Ensayo aislado. Solo genera archivos, nunca instala o publica.
+          set -euo pipefail
+          umask 022
+          here=$(dirname "$(realpath "$0")")
+          app=$(realpath "$1")
+          key=$(realpath "$2")
+          out=$(realpath -m "$3")
+          uri=${4:-https://wonderskydive.github.io/birdtray/apt/}
+          case "$uri" in https://wonderskydive.github.io/birdtray/apt/|file:/tmp/fixture/repo/) ;; *) exit 2;; esac
+          test "$(dpkg-deb -f "$app" Package)" = birdtray
+          test "$(dpkg-deb -f "$app" Architecture)" = amd64
+          test "$(dpkg-deb -f "$key" Package)" = birdtray-archive-keyring
+          test "$(dpkg-deb -f "$key" Architecture)" = all
+          ver=$(dpkg-deb -f "$app" Version)
+          kv=$(dpkg-deb -f "$key" Version)
+          [[ "$ver" =~ ^[0-9.]+-[0-9]+\.(resolute|stonking)[0-9]+$ && "$kv" =~ ^[0-9]+$ ]]
+          suite=${ver##*.}; suite=${suite%%[0-9]*}
+          
+          export SOURCE_DATE_EPOCH=$(dpkg-deb --fsys-tarfile "$app" | tar -tv --full-time --utc | awk 'NR==1 {print $4" "$5}' | xargs -I{} date -ud '{}' +%s)
+          [[ "$SOURCE_DATE_EPOCH" =~ ^[0-9]+$ ]]
+          tmp=$(mktemp -d)
+          trap 'rm -rf "$tmp"' EXIT
+          ring=/usr/share/keyrings/birdtray-archive-keyring.gpg
+          boot=/usr/share/birdtray/initial-archive-keyring.gpg
+          target=/usr/share/birdtray/repository.sources
+          dpkg-deb -x "$key" "$tmp/key"
+          test -s "$tmp/key$ring"
+          mkdir "$out"
+          mkdir "$out"/{directa,con-apt,indice}
+          cp "$app" "$out/directa/birdtray_${ver}_amd64.deb"
+          cp "$key" "$out/indice/birdtray-archive-keyring_${kv}_all.deb"
+          for i in 1 2; do
+           d="$tmp/build$i"
+           dpkg-deb -R "$app" "$d"
+           test -z "$(find "$d/DEBIAN" ! -name DEBIAN ! -name control ! -name md5sums -print)"
+           mkdir -p "$d/usr/share/birdtray"
+           sed -i "/^Version:/s/$/+repo$i/" "$d/DEBIAN/control"
+           signed=$ring
+           folder=indice
+           if [ "$i" = 1 ]; then
+             folder=con-apt
+             cp "$tmp/key$ring" "$d$boot"
+             signed=$boot
+             install -m755 "$here/postinst" "$d/DEBIAN/postinst"
+             sed -i 's/^Description:.*/Description: Birdtray for Thunderbird with APT repository/' "$d/DEBIAN/control"
+             sed -i "/^Description:/a\\ This package also configures the signed Birdtray APT repository to receive future updates through APT and Discover." "$d/DEBIAN/control"
+           else
+             sed -i "s/^Depends: /Depends: birdtray-archive-keyring (>= $kv), /" "$d/DEBIAN/control"
+           fi
+           install -m755 "$here/postrm" "$d/DEBIAN/postrm"
+           printf 'Types: deb\nURIs: %s\nSuites: %s\nComponents: main\nArchitectures: amd64\nSigned-By: %s\n' "$uri" "$suite" "$signed" > "$d$target"
+           (cd "$d"; find usr -type f -print0 | LC_ALL=C sort -z | xargs -0 md5sum > DEBIAN/md5sums)
+           dpkg-deb --root-owner-group -b "$d" "$out/$folder/birdtray_${ver}+repo${i}_amd64.deb"
+          done
+          (cd "$out"; sha256sum */*.deb > SHA256SUMS)
+          FILE
+          cat > postinst <<'FILE'
+          Failed to create stream fd: Operation not permitted
+          Failed to create stream fd: Operation not permitted
+          Failed to create stream fd: Operation not permitted
+          #!/bin/sh
+          set -eu
+          [ "$1" = configure ] || exit 0
+          dir="${DPKG_ROOT:-}/etc/apt/sources.list.d"
+          link="$dir/birdtray.sources"
+          # Keep an existing entry (including a disabled or broken symlink) untouched.
+          if [ -e "$link" ] || [ -L "$link" ]; then exit 0; fi
+          for f in "${DPKG_ROOT:-}/etc/apt/sources.list" "$dir"/*.list "$dir"/*.sources; do
+              [ -f "$f" ] || continue
+              if grep -Fqi 'wonderskydive.github.io/birdtray/apt' "$f"; then exit 0; else
+                  [ "$?" = 1 ] || exit 1
+              fi
+          done
+          mkdir -p "$dir"
+          ln -sT ../../../usr/share/birdtray/repository.sources "$link"
+          FILE
+          cat > postrm <<'FILE'
+          Failed to create stream fd: Operation not permitted
+          Failed to create stream fd: Operation not permitted
+          Failed to create stream fd: Operation not permitted
+          #!/bin/sh
+          set -eu
+          case "$1" in
+              remove|purge|disappear|abort-install) ;;
+              upgrade) case "${2:-}" in *+repo[0-9]*) exit 0 ;; esac ;;
+              *) exit 0 ;;
+          esac
+          link="${DPKG_ROOT:-}/etc/apt/sources.list.d/birdtray.sources"
+          if [ -L "$link" ] && [ "$(readlink "$link")" = ../../../usr/share/birdtray/repository.sources ]; then
+              rm -- "$link"
+          fi
+          FILE
+          export GNUPGHOME=$(mktemp -d)
+          trap 'gpgconf --kill gpg-agent; rm -rf "$GNUPGHOME"' EXIT
+          gpg --batch --pinentry-mode loopback --passphrase '' --quick-generate-key 'Birdtray CI <ci@example.invalid>' ed25519 sign 1d
+          mkdir -p key/DEBIAN key/usr/share/keyrings
+          gpg --export > key/usr/share/keyrings/birdtray-archive-keyring.gpg
+          printf 'Package: birdtray-archive-keyring\nArchitecture: all\nVersion: 2\nMaintainer: Test <ci@example.invalid>\nDescription: Disposable keyring\n' > key/DEBIAN/control
+          dpkg-deb --root-owner-group -b key key.deb
+          bash variantes.sh ../test.deb key.deb out file:/tmp/fixture/repo/
+          mv out/indice repo
+          (
+           cd repo
+           dest=dists/stonking/main/binary-amd64
+           mkdir -p "$dest"
+           dpkg-scanpackages . /dev/null > "$dest/Packages"
+           gzip -n -c "$dest/Packages" > "$dest/Packages.gz"
+           cd dists/stonking
+           {
+            printf 'Suite: stonking\nCodename: stonking\nArchitectures: amd64\nComponents: main\nDate: %s\nSHA256:\n' "$(date -Ru)"
+            for f in main/binary-amd64/Packages*; do
+             echo " $(sha256sum "$f" | cut -d' ' -f1) $(stat -c %s "$f") $f"
+            done
+           } > Release
+           gpg --batch --clearsign -o InRelease Release
+          )
+          docker run --rm -i -v "$PWD:/tmp/fixture:ro" ubuntu:26.10 bash -se <<'TEST'
+          set -eu
+          export DEBIAN_FRONTEND=noninteractive
+          . /etc/os-release
+          test "$VERSION_CODENAME" = stonking
+          apt-get update -o APT::Update::Error-Mode=any
+          apt-get install -y --no-install-recommends /tmp/fixture/out/con-apt/*.deb
+          file=/etc/apt/sources.list.d/birdtray.sources
+          grep -Fx 'Suites: stonking' "$file"
+          grep -Fx 'Signed-By: /usr/share/birdtray/initial-archive-keyring.gpg' "$file"
+          test "$(dpkg-query -W -f='${Version}' birdtray)" = 1.14.0-5.stonking1+repo1
+          mkdir -p /root/.config
+          echo preserved > /root/.config/birdtray-ci-sentinel
+          apt-get update -o APT::Update::Error-Mode=any
+          apt-cache policy birdtray
+          apt-get install -y --only-upgrade birdtray
+          test "$(dpkg-query -W -f='${Version}' birdtray)" = 1.14.0-5.stonking1+repo2
+          test "$(dpkg-query -W -f='${Version}' birdtray-archive-keyring)" = 2
+          grep -Fx 'Signed-By: /usr/share/keyrings/birdtray-archive-keyring.gpg' "$file"
+          apt-get update -o APT::Update::Error-Mode=any
+          apt-get remove -y birdtray birdtray-archive-keyring
+          test ! -L "$file" && test ! -e "$file" || exit 1
+          test ! -e /usr/bin/birdtray
+          grep -Fx preserved /root/.config/birdtray-ci-sentinel
+          echo 'PASS: stonking +repo1 to +repo2 with disposable keyring, refresh and removal'
           TEST
