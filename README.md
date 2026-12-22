@@ -20,29 +20,33 @@ System tray · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tra
 
 ## Download and install
 
-Community edition of Birdtray for **Ubuntu 26.04 Resolute (amd64)**, with support for **X11 and KDE Plasma Wayland**. Download the Debian package from [Releases](https://github.com/WonderSkydive/birdtray/releases/latest). The current package revision is `1.14.0-5.resolute1`.
+Community edition of Birdtray for **Ubuntu 26.04 Resolute (amd64)**, with support for **X11 and KDE Plasma Wayland**.
 
-### Signed APT repository
+### [Install Birdtray with APT updates](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recommended
 
-To receive updates through APT or Discover, [add the community repository](https://wonderskydive.github.io/birdtray/en.html#apt). This also works if you previously installed the `.deb` file. Then use Discover or run
+This package installs Birdtray and adds the signed community repository. If the repository is already enabled, update through Discover.
+
+1. Quit Birdtray if it is running. Open the +repo1 file in Discover and select Install.
+2. In Discover, open Updates and select Refresh. If Birdtray does not appear, reopen Discover.
+3. Apply the +repo2 update together with birdtray-archive-keyring. This package keeps the public key up to date. Then start Birdtray.
+
+[Manual APT installation](https://wonderskydive.github.io/birdtray/en.html#manual) · [Update and uninstall](https://wonderskydive.github.io/birdtray/en.html#update)
+
+### [Download Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
+
+Standalone installation. This does not add the repository. Download new versions manually. Open the package with Discover or run the following in your download directory
 
 ```bash
-sudo apt update && sudo apt install --only-upgrade birdtray birdtray-archive-keyring
+sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
 ```
 
-### First installation via direct download
+[Source code](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray-1.14.0-resolute-r5-sources.tar.gz) · [APT packaging](https://wonderskydive.github.io/birdtray/apt/sources/birdtray-1.14.0-r5-apt-sources.tar.gz) · [SHA-256](https://wonderskydive.github.io/birdtray/downloads/r5/SHA256SUMS-r5) · [Signature](https://wonderskydive.github.io/birdtray/downloads/r5/SHA256SUMS-r5.asc)
 
-The standalone `.deb` does not add the APT repository. Unless you add it separately, download new versions manually.
+### First-time setup for either option
 
 1. Install Thunderbird first if you do not already have it. Open it and let it sync at least once so Birdtray can find its folder indexes.
-2. Open the downloaded `birdtray_1.14.0-5.resolute1_amd64.deb` in Discover and select **Install**. For a terminal installation, run this from the download directory:
-
-   ```sh
-   sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
-   ```
-
-3. Launch **Birdtray** from the application menu. Right-click its system tray icon and select **Preferences**. In Birdtray’s **Advanced** tab, check that **Thunderbird command line** points to your Thunderbird executable. Change it if Thunderbird is installed elsewhere. Then use **Birdtray → Preferences → Monitor** to select the folders you want to track.
-4. In the **Hide** tab, choose whether the tray icon should hide or restore Thunderbird and whether to hide its window when minimized.
+2. Launch **Birdtray** from the application menu. Right-click its system tray icon and select **Preferences**. In Birdtray’s **Advanced** tab, check that **Thunderbird command line** points to your Thunderbird executable. Change it if Thunderbird is installed elsewhere. Then use **Birdtray → Preferences → Monitor** to select the folders you want to track.
+3. In the **Hide** tab, choose whether the tray icon should hide or restore Thunderbird and whether to hide its window when minimized.
 
 ### Updating an existing installation (.deb)
 

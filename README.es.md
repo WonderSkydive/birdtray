@@ -20,29 +20,33 @@ Bandeja del sistema · ![0](https://wonderskydive.github.io/birdtray/assets/bird
 
 ## Descarga e instalación
 
-Edición comunitaria de Birdtray para **Ubuntu 26.04 Resolute (amd64)**, compatible con **X11 y KDE Plasma Wayland**. Descarga el paquete Debian desde [Publicaciones](https://github.com/WonderSkydive/birdtray/releases/latest). La revisión actual del paquete es `1.14.0-5.resolute1`.
+Edición comunitaria de Birdtray para **Ubuntu 26.04 Resolute (amd64)**, compatible con **X11 y KDE Plasma Wayland**.
 
-### Repositorio APT firmado
+### [Instalar Birdtray con actualizaciones mediante APT](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recomendado
 
-Para recibir actualizaciones mediante APT o Discover, [añade el repositorio comunitario](https://wonderskydive.github.io/birdtray/#apt). Este paso también sirve si ya instalaste el archivo `.deb`. Después, usa Discover o ejecuta
+Este paquete instala Birdtray y añade el repositorio firmado de la edición comunitaria. Si ya tienes el repositorio activo, actualiza desde Discover.
+
+1. Cierra Birdtray si está abierto. Abre el archivo +repo1 con Discover y pulsa Instalar.
+2. En Discover, abre Actualizaciones y pulsa Refrescar. Si no aparece Birdtray, vuelve a abrir Discover.
+3. Aplica la actualización a +repo2 junto con birdtray-archive-keyring. Este paquete mantiene al día la clave pública. Después, inicia Birdtray.
+
+[Instalación manual con APT](https://wonderskydive.github.io/birdtray/#manual) · [Actualizar y desinstalar](https://wonderskydive.github.io/birdtray/#update)
+
+### [Descargar Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
+
+Instalación independiente. No añade el repositorio. Descarga cada nueva versión manualmente. Abre el paquete con Discover o ejecuta desde la carpeta de descargas
 
 ```bash
-sudo apt update && sudo apt install --only-upgrade birdtray birdtray-archive-keyring
+sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
 ```
 
-### Primera instalación mediante descarga directa
+[Código fuente](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray-1.14.0-resolute-r5-sources.tar.gz) · [Empaquetado APT](https://wonderskydive.github.io/birdtray/apt/sources/birdtray-1.14.0-r5-apt-sources.tar.gz) · [SHA-256](https://wonderskydive.github.io/birdtray/downloads/r5/SHA256SUMS-r5) · [Firma](https://wonderskydive.github.io/birdtray/downloads/r5/SHA256SUMS-r5.asc)
 
-El `.deb` por sí solo no añade el repositorio APT. Si no lo añades, tendrás que descargar las nuevas versiones manualmente.
+### Configuración inicial para ambas opciones
 
 1. Instala Thunderbird si aún no lo tienes. Ábrelo y deja que sincronice al menos una vez para que Birdtray encuentre los índices de las carpetas.
-2. Abre el archivo `birdtray_1.14.0-5.resolute1_amd64.deb` con Discover y pulsa **Instalar**. Si prefieres usar la terminal, ejecuta desde la carpeta de descargas:
-
-   ```sh
-   sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
-   ```
-
-3. Inicia **Birdtray** desde el menú de aplicaciones. Haz clic derecho sobre su icono en la bandeja del sistema y selecciona **Preferencias**. En la pestaña **Avanzado** de Birdtray, comprueba que **Línea de comando de Thunderbird** apunta al ejecutable. Cámbiala si Thunderbird está instalado en otra ubicación. Después, en **Birdtray → Preferencias → Supervisar**, selecciona las carpetas de Thunderbird que quieras vigilar.
-4. En la pestaña **Ocultar**, elige si el icono de la bandeja debe ocultar o restaurar Thunderbird y si quieres ocultar su ventana al minimizarla.
+2. Inicia **Birdtray** desde el menú de aplicaciones. Haz clic derecho sobre su icono en la bandeja del sistema y selecciona **Preferencias**. En la pestaña **Avanzado** de Birdtray, comprueba que **Línea de comando de Thunderbird** apunta al ejecutable. Cámbiala si Thunderbird está instalado en otra ubicación. Después, en **Birdtray → Preferencias → Supervisar**, selecciona las carpetas de Thunderbird que quieras vigilar.
+3. En la pestaña **Ocultar**, elige si el icono de la bandeja debe ocultar o restaurar Thunderbird y si quieres ocultar su ventana al minimizarla.
 
 ### Actualizar una instalación existente (.deb)
 
