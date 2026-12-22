@@ -20,6 +20,10 @@ Bandeja del sistema · ![0](https://wonderskydive.github.io/birdtray/assets/bird
 
 ## Descarga e instalación
 
+Elige el paquete para tu versión de Ubuntu. [26.04 LTS · Resolute](https://wonderskydive.github.io/birdtray/index.html#downloads) · [26.10 · Stonking](https://wonderskydive.github.io/birdtray/stonking.html#downloads)
+
+Para 26.10 se han comprobado la instalación y la actualización en contenedores. La prueba gráfica en Plasma sigue pendiente. Las instrucciones siguientes corresponden a 26.04.
+
 Edición comunitaria de Birdtray para **Ubuntu 26.04 Resolute (amd64)**, compatible con **X11 y KDE Plasma Wayland**.
 
 ### [Descargar Birdtray + repositorio APT (.deb)](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recomendado

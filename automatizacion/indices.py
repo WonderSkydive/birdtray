@@ -33,9 +33,21 @@ def validate(raw,cfg,now):
     start,end=stamp(raw,'Date'),stamp(raw,'Valid-Until')
     require(start<=now+10 and start<end<=start+90*86400,'Fechas de Release incorrectas')
     return start,end
-def verify(read,cfg,now,allow_old=False):
+def channels(cfg):
+    templates=cfg.get('suites',{'resolute':cfg['plantilla']})
+    require(set(templates) in ({'resolute'},{'resolute','stonking'}),'Distribuciones inesperadas')
+    for suite,template in templates.items():
+        require(f'\nSuite: {suite}\n' in template and f'\nCodename: {suite}\n' in template,'Canal incorrecto')
+        yield 'apt/dists/'+suite+'/',dict(cfg,plantilla=template)
+
+def verify(read,cfg,now,allow_old=False,aligned=False):
     for f,sha in cfg['archivos'].items():
         require(digest(read(f))==sha,'SHA256 inesperado en '+f)
+    checks=[single(read,sub,now,allow_old,path) for path,sub in channels(cfg)]
+    require(not aligned or len(set(x[:2] for x in checks))==1,'Fechas de publicación distintas')
+    return min(x[0] for x in checks),min(x[1] for x in checks),checks[0][2]
+
+def single(read,cfg,now,allow_old,release):
     with tempfile.TemporaryDirectory() as tmp:
         t=Path(tmp);k=t/'public.gpg';k.write_bytes(read(key))
         for f in ('Release','InRelease','Release.gpg'):(t/f).write_bytes(read(release+f))
@@ -64,15 +76,16 @@ def renew(site,cfg,home,now):
     require(signer in cfg['firmantes'],'Falta autorizar la subclave automática')
     start,end,exp=verify(read,cfg,now,True)
     require(min(exp[signer],exp[cfg['principal']])>now+90*86400,'Renovar claves antes de firmar por 90 días')
-    rel=site/release
-    text=dated(cfg['plantilla'],now)
-    (rel/'Release').write_text(text)
-    for f,flags in [('InRelease',['--clearsign']),('Release.gpg',['--armor','--detach-sign'])]:
-        sp.run(['gpg','--homedir',home,'--batch','--yes','--pinentry-mode','loopback','--passphrase-fd','0','--local-user',signer+'!','--digest-algo','SHA256','--output',rel/f,*flags,rel/'Release'],input=os.environ['BT_PASS'].encode(),check=True)
-    require(verify(read,cfg,now)[:2]==(now,now+90*86400),'Fechas finales incorrectas')
+    for release,sub in channels(cfg):
+        rel=site/release
+        text=dated(sub['plantilla'],now)
+        (rel/'Release').write_text(text)
+        for f,flags in [('InRelease',['--clearsign']),('Release.gpg',['--armor','--detach-sign'])]:
+            sp.run(['gpg','--homedir',home,'--batch','--yes','--pinentry-mode','loopback','--passphrase-fd','0','--local-user',signer+'!','--digest-algo','SHA256','--output',rel/f,*flags,rel/'Release'],input=os.environ['BT_PASS'].encode(),check=True)
+    require(verify(read,cfg,now,aligned=True)[:2]==(now,now+90*86400),'Fechas finales incorrectas')
 def run(site,cfg,now):
     require(not any(f.is_symlink() for f in site.rglob('*')),'Enlace inesperado')
-    require({str(f.relative_to(site)) for f in site.rglob('*') if f.is_file()}==set(cfg['archivos'])|{release+x for x in ['Release','InRelease','Release.gpg']},'Archivos sin autorizar')
+    require({str(f.relative_to(site)) for f in site.rglob('*') if f.is_file()}==set(cfg['archivos'])|{release+x for release,_ in channels(cfg) for x in ['Release','InRelease','Release.gpg']},'Archivos sin autorizar')
     with tempfile.TemporaryDirectory() as tmp:
         try:
             import base64
@@ -95,7 +108,7 @@ if __name__=='__main__':
     now=int(time.time())
     if sys.argv[1]=='firmar':run(Path('public').resolve(),cfg,now)
     else:
-        start,end,_=verify(lambda f:get(url+f),cfg,now,True)
+        start,end,_=verify(lambda f:get(url+f),cfg,now,True,aligned=sys.argv[1]=='comprobar')
         age=now-start
         if sys.argv[1]=='comprobar':require(age<86400 and end>now,'Despliegue pendiente o antiguo')
         elif sys.argv[1]=='plan':

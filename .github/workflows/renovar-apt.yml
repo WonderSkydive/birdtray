@@ -30,7 +30,14 @@ jobs:
           persist-credentials: false
           sparse-checkout: automatizacion
       - id: plan
-        run: python3 -B automatizacion/indices.py plan
+        env:
+          REFRESH: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Publish verified Ubuntu 26.10 and 26.04 channels' }}
+        run: |
+          if [ "$REFRESH" = true ]; then
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          else
+            python3 -B automatizacion/indices.py plan
+          fi
       - name: Check renewal readiness
         if: inputs.test_signature != true && steps.plan.outputs.due == 'true' && vars.BT_RENEW_ENABLED != 'yes'
         run: echo '::error::Renewal due. Configure the signing environment and Pages before enabling renewal.' && exit 1
@@ -60,7 +67,7 @@ jobs:
           BT_PASS: ${{ secrets.BT_PASS }}
         run: python3 -B automatizacion/indices.py firmar
       - id: hash
-        run: echo "signed_hash=$(sha256sum public/apt/dists/resolute/InRelease | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
+        run: echo "signed_hash=$(cat public/apt/dists/{resolute,stonking}/InRelease | sha256sum | cut -d' ' -f1)" >> "$GITHUB_OUTPUT"
       - if: inputs.test_signature != true
         uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
@@ -82,9 +89,10 @@ jobs:
         with:
           persist-credentials: false
           sparse-checkout: automatizacion
-      - run: |
+      - shell: bash
+        run: |
           for i in 1 2 3 4 5; do
-            if python3 -B automatizacion/indices.py comprobar && curl -fsS --max-time 20 https://wonderskydive.github.io/birdtray/apt/dists/resolute/InRelease | sha256sum | grep -q '^${{ needs.sign.outputs.signed_hash }} '; then exit 0; fi
+            if python3 -B automatizacion/indices.py comprobar && curl -fsS --max-time 20 https://wonderskydive.github.io/birdtray/apt/dists/{resolute,stonking}/InRelease | sha256sum | grep -q '^${{ needs.sign.outputs.signed_hash }} '; then exit 0; fi
             sleep 30
           done
           exit 1

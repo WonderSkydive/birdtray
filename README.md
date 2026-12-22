@@ -20,6 +20,10 @@ System tray · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tra
 
 ## Download and install
 
+Choose the package for your Ubuntu release. [26.04 LTS · Resolute](https://wonderskydive.github.io/birdtray/en.html#downloads) · [26.10 · Stonking](https://wonderskydive.github.io/birdtray/stonking-en.html#downloads)
+
+Installation and upgrades on 26.10 were tested in containers. Plasma desktop testing is pending. The instructions below are for 26.04.
+
 Community edition of Birdtray for **Ubuntu 26.04 Resolute (amd64)**, with support for **X11 and KDE Plasma Wayland**.
 
 ### [Download Birdtray + APT repository (.deb)](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recommended
