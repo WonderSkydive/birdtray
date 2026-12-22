@@ -1,0 +1,49 @@
+name: Birdtray APT expiry alerts
+on:
+  schedule:
+    - cron: '17 6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/avisos-apt.yml']
+permissions:
+  contents: read
+jobs:
+  public-check:
+    if: github.repository == 'WonderSkydive/birdtray' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: automatizacion
+      - name: Verify published files, signatures and expiry dates
+        working-directory: automatizacion
+        run: |
+          python3 -B - <<'PY'
+          import json, time
+          from indices import base, get, url, verify
+          cfg = json.loads((base / 'autorizado.json').read_text())
+          now = int(time.time())
+          start, end, keys = verify(lambda path: get(url + path), cfg, now)
+          alerts = []
+          age = (now - start) // 86400
+          left = (end - now) // 86400
+          print(f'Index age: {age} days. Valid for {left} more days.')
+          if age >= 35 or left <= 15:
+              alerts.append(f'APT index overdue ({age} days old, {left} days left). Menu 23, section 2.')
+          for key, expiry in keys.items():
+              days = (expiry - now) // 86400
+              print(f'{key}: {days} full days left')
+              if days <= 120:
+                  msg = f'Key {key[-8:]} expires in {days} days. Menu 23, section 4.'
+                  if days <= 7 or days in (120, 105, 95, 91, 90, 60, 30, 15) or days % 7 == 0:
+                      alerts.append(msg)
+                  else:
+                      print('::warning::' + msg)
+          for msg in alerts:
+              print('::error::' + msg)
+          if alerts:
+              raise SystemExit(1)
+          PY
