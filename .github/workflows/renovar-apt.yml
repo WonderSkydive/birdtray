@@ -30,14 +30,7 @@ jobs:
           persist-credentials: false
           sparse-checkout: automatizacion
       - id: plan
-        env:
-          REFRESH: ${{ github.event_name == 'push' && github.event.head_commit.message == 'Publish verified Ubuntu 26.10 and 26.04 channels' }}
-        run: |
-          if [ "$REFRESH" = true ]; then
-            echo 'due=true' >> "$GITHUB_OUTPUT"
-          else
-            python3 -B automatizacion/indices.py plan
-          fi
+        run: python3 -B automatizacion/indices.py plan
       - name: Check renewal readiness
         if: inputs.test_signature != true && steps.plan.outputs.due == 'true' && vars.BT_RENEW_ENABLED != 'yes'
         run: echo '::error::Renewal due. Configure the signing environment and Pages before enabling renewal.' && exit 1
