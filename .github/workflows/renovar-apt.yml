@@ -3,6 +3,11 @@ on:
   schedule:
     - cron: '23 4 * * *'
   workflow_dispatch:
+    inputs:
+      test_signature:
+        description: Test signing only, without deployment
+        type: boolean
+        default: true
   push:
     branches: [main]
     paths: ['automatizacion/**', '.github/workflows/renovar-apt.yml']
@@ -27,11 +32,11 @@ jobs:
       - id: plan
         run: python3 -B automatizacion/indices.py plan
       - name: Check renewal readiness
-        if: steps.plan.outputs.due == 'true' && vars.BT_RENEW_ENABLED != 'yes'
+        if: inputs.test_signature != true && steps.plan.outputs.due == 'true' && vars.BT_RENEW_ENABLED != 'yes'
         run: echo '::error::Renewal due. Configure the signing environment and Pages before enabling renewal.' && exit 1
   sign:
     needs: indices
-    if: needs.indices.outputs.due == 'true' && vars.BT_RENEW_ENABLED == 'yes'
+    if: inputs.test_signature == true || (needs.indices.outputs.due == 'true' && vars.BT_RENEW_ENABLED == 'yes')
     environment: birdtray-signing
     permissions:
       contents: read
@@ -52,12 +57,14 @@ jobs:
           BT_SUBKEY: ${{ secrets.BT_SUBKEY }}
           BT_PASS: ${{ secrets.BT_PASS }}
         run: python3 -B automatizacion/indices.py firmar
-      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+      - if: inputs.test_signature != true
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
         with:
           path: public
           include-hidden-files: true
   deploy:
     needs: sign
+    if: inputs.test_signature != true
     runs-on: ubuntu-24.04
     timeout-minutes: 10
     permissions:

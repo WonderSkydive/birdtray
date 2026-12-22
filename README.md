@@ -22,7 +22,7 @@ System tray · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tra
 
 Community edition of Birdtray for **Ubuntu 26.04 Resolute (amd64)**, with support for **X11 and KDE Plasma Wayland**.
 
-### [Install Birdtray with APT updates](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recommended
+### [Download Birdtray + APT repository (.deb)](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recommended
 
 This package installs Birdtray and adds the signed community repository. If the repository is already enabled, update through Discover.
 
@@ -32,7 +32,7 @@ This package installs Birdtray and adds the signed community repository. If the 
 
 [Manual APT installation](https://wonderskydive.github.io/birdtray/en.html#manual) · [Update and uninstall](https://wonderskydive.github.io/birdtray/en.html#update)
 
-### [Download Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
+### [Download Birdtray only (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
 
 Standalone installation. This does not add the repository. Download new versions manually. Open the package with Discover or run the following in your download directory
 

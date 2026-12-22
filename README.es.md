@@ -22,7 +22,7 @@ Bandeja del sistema · ![0](https://wonderskydive.github.io/birdtray/assets/bird
 
 Edición comunitaria de Birdtray para **Ubuntu 26.04 Resolute (amd64)**, compatible con **X11 y KDE Plasma Wayland**.
 
-### [Instalar Birdtray con actualizaciones mediante APT](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recomendado
+### [Descargar Birdtray + repositorio APT (.deb)](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recomendado
 
 Este paquete instala Birdtray y añade el repositorio firmado de la edición comunitaria. Si ya tienes el repositorio activo, actualiza desde Discover.
 
@@ -32,7 +32,7 @@ Este paquete instala Birdtray y añade el repositorio firmado de la edición com
 
 [Instalación manual con APT](https://wonderskydive.github.io/birdtray/#manual) · [Actualizar y desinstalar](https://wonderskydive.github.io/birdtray/#update)
 
-### [Descargar Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
+### [Descargar solo Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
 
 Instalación independiente. No añade el repositorio. Descarga cada nueva versión manualmente. Abre el paquete con Discover o ejecuta desde la carpeta de descargas
 
