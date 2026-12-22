@@ -1,0 +1,30 @@
+Package: birdtray
+Version: 1.14.0-5.stonking1+repo2
+Architecture: amd64
+Maintainer: WonderSkydive <WonderSkydive@users.noreply.github.com>
+Section: mail
+Priority: optional
+Depends: birdtray-archive-keyring (>= 2), libc6 (>= 2.34), libgcc-s1, libstdc++6 (>= 12), libqt5core5t64 (>= 5.15.18), libqt5gui5t64 (>= 5.15.18), libqt5network5t64 (>= 5.15.18), libqt5widgets5t64 (>= 5.15.18), libqt5svg5, libqt5x11extras5, libqt5dbus5t64, qtwayland5, libx11-6
+Suggests: thunderbird
+Homepage: https://github.com/WonderSkydive/birdtray
+Description: Birdtray — Thunderbird unread mail and window controls
+ Displays unread mail from selected Thunderbird folders in the system tray.
+ Supports X11 and KDE Plasma Wayland on Ubuntu 26.10 amd64.
+ Community edition maintained by WonderSkydive.
+Filename: pool/main/b/birdtray/birdtray_1.14.0-5.stonking1+repo2_amd64.deb
+Size: 447260
+SHA256: 1e83bbb5e05f165e58297a591169a96f6ecdcb597250ff77f867d2e73ee8e005
+
+Package: birdtray-archive-keyring
+Version: 2
+Architecture: all
+Section: misc
+Priority: optional
+Maintainer: WonderSkydive <95292575+WonderSkydive@users.noreply.github.com>
+Homepage: https://github.com/WonderSkydive/birdtray
+Description: Public signing key for the Birdtray community APT archive
+ Updates the keyring used by the Birdtray Signed-By source.
+Filename: pool/main/b/birdtray-archive-keyring/birdtray-archive-keyring_2_all.deb
+Size: 1580
+SHA256: 8c793533fcc825dc19e9645a03bcc4a978d5deb3c5164b1997b9040c501813a5
+

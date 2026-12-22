@@ -1,0 +1,6 @@
+Types: deb
+URIs: https://wonderskydive.github.io/birdtray/apt/
+Suites: stonking
+Components: main
+Architectures: amd64
+Signed-By: /usr/share/keyrings/birdtray-archive-keyring.gpg

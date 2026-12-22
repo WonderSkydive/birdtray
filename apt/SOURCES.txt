@@ -5,3 +5,9 @@ SHA256 c36fbd6456fba1889740d4389978708c0da939c64e8bd6ec3efec84c6c9e2f6e
 Birdtray +repo1 / +repo2: use the base sources above and the following packaging sources:
 https://wonderskydive.github.io/birdtray/apt/sources/birdtray-1.14.0-r5-apt-sources.tar.gz
 SHA256 741030d5719e84e50f85388d399b2bcac5d4edfc959d6f4c99a7a4ff7e11a6df
+
+Ubuntu 26.10 Stonking · amd64 birdtray_1.14.0-5.stonking1_amd64.deb
+https://wonderskydive.github.io/birdtray/downloads/stonking-r5/birdtray-1.14.0-stonking-r5-sources.tar.gz
+SHA256 52279e0abbe20ebc7cc0d365d59166ff3c4e9b7c908f62fe1e356b7661f75d52
+https://wonderskydive.github.io/birdtray/downloads/stonking-r5/birdtray-1.14.0-stonking-r5-apt-sources.tar.gz
+SHA256 972d70d21885d29cda2629ecc38eb919068bbc917016c97e358aa9d1b90ae2f4

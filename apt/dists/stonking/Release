@@ -1,0 +1,13 @@
+Origin: WonderSkydive Birdtray
+Label: Birdtray community
+Suite: stonking
+Codename: stonking
+Architectures: amd64
+Components: main
+Acquire-By-Hash: yes
+Date: Tue, 22 Dec 2026 22:39:10 +0000
+Valid-Until: Mon, 22 Mar 2027 22:39:10 +0000
+Description: Birdtray community packages for Ubuntu 26.10 Stonking
+SHA256:
+ 2b5c57ff29837956ffe83a34c62a884ec33718634ff00e75bb5a55a1ce3fdb42             1462 main/binary-amd64/Packages
+ d8c28fc28e54a5334ea71757373e1f18999f09b334679062d5b556f20326e8d7              714 main/binary-amd64/Packages.gz
