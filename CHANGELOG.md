@@ -2,6 +2,24 @@
 
 [Español](CHANGELOG.es.md)
 
+## 1.14.0 — Ubuntu 26.10 Stonking (amd64) — 2026-12-22
+
+- Added [Ubuntu 26.10 downloads](https://wonderskydive.github.io/birdtray/stonking-en.html#downloads) alongside Ubuntu 26.04 LTS. Both builds use Birdtray 1.14.0, package revision 5. This release adds a distribution target and leaves application features unchanged.
+- Built `1.14.0-5.stonking1` for Ubuntu 26.10. The signed APT repository now has separate `stonking` and `resolute` channels. Each channel offers packages for its own Ubuntu release.
+- Extended automatic index renewal and integrity checks to both channels.
+- All eight automated tests passed on Ubuntu 26.10. [Container tests](https://github.com/WonderSkydive/birdtray/actions/runs/51187818806) also covered installation, the APT upgrade from `+repo1` to `+repo2`, and removal. Graphical testing on a Kubuntu 26.10 Plasma desktop is still pending.
+
+## 1.14.0 — Ubuntu 26.04 LTS Resolute · APT installer — 2026-12-22
+
+- Added a [combined installer](https://wonderskydive.github.io/birdtray/en.html#downloads) that installs Birdtray and configures the signed repository. The standalone package remains available and leaves APT sources unchanged.
+- The first repository update moves Birdtray from `1.14.0-5.resolute1+repo1` to `1.14.0-5.resolute1+repo2` and installs `birdtray-archive-keyring` version 2. APT can then update the public keys independently of Birdtray.
+- Verified installation and upgrade through Discover on Kubuntu 26.04. Preferences, the tray icon, unread count and Thunderbird window controls continued to work.
+
+## 1.14.0 — Ubuntu 26.04 LTS Resolute · Signed repository — 2026-12-21
+
+- Launched the bilingual download site and [signed APT repository](https://wonderskydive.github.io/birdtray/apt/) for amd64, with instructions for setup, updates and removal.
+- Published the corresponding sources and SHA-256 checksums alongside the downloads.
+
 ## 1.14.0 — Resolute — package revision 5 — 2026-12-10
 
 - Recover automatic hiding on X11 after Thunderbird is restored outside Birdtray.

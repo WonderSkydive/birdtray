@@ -2,6 +2,24 @@
 
 # Cambios
 
+## 1.14.0 — Ubuntu 26.10 Stonking (amd64) — 2026-12-22
+
+- Añadimos las [descargas para Ubuntu 26.10](https://wonderskydive.github.io/birdtray/stonking.html#downloads) junto a las de Ubuntu 26.04 LTS. Ambas distribuciones utilizan Birdtray 1.14.0, revisión 5 del paquete. Se amplía la distribución sin cambios en las funciones de la aplicación.
+- Compilamos `1.14.0-5.stonking1` para Ubuntu 26.10. El repositorio APT firmado cuenta ahora con dos canales independientes, `stonking` y `resolute`. Cada canal ofrece los paquetes de su versión de Ubuntu.
+- Ampliamos la renovación automática de los índices y las comprobaciones de integridad a ambos canales.
+- Ubuntu 26.10 superó las ocho pruebas automatizadas. También verificamos en [contenedores](https://github.com/WonderSkydive/birdtray/actions/runs/51187818806) la instalación, la actualización mediante APT de `+repo1` a `+repo2` y la desinstalación. Queda pendiente la prueba gráfica en un escritorio Plasma de Kubuntu 26.10.
+
+## 1.14.0 — Ubuntu 26.04 LTS Resolute · Instalador con APT — 2026-12-22
+
+- Añadimos un [instalador conjunto](https://wonderskydive.github.io/birdtray/#downloads) que instala Birdtray y configura el repositorio firmado. El paquete independiente sigue disponible y deja intactas las fuentes de APT.
+- La primera actualización desde el repositorio pasa de `1.14.0-5.resolute1+repo1` a `1.14.0-5.resolute1+repo2` e instala la versión 2 de `birdtray-archive-keyring`. A partir de ahí, APT puede actualizar las claves públicas independientemente de Birdtray.
+- Verificamos la instalación y la actualización mediante Discover en Kubuntu 26.04. Se conservaron las preferencias y siguieron funcionando el icono de la bandeja, el contador de mensajes sin leer y los controles de ventana de Thunderbird.
+
+## 1.14.0 — Ubuntu 26.04 LTS Resolute · Repositorio firmado — 2026-12-21
+
+- Publicamos la web bilingüe y el [repositorio APT firmado](https://wonderskydive.github.io/birdtray/apt/) para amd64, con instrucciones de configuración, actualización y retirada.
+- Publicamos las fuentes correspondientes y las sumas SHA-256 junto a las descargas.
+
 ## 1.14.0 — Resolute — revisión de paquete 5 — 2026-12-10
 
 - Recupera la ocultación automática en X11 después de restaurar Thunderbird por otra vía.
