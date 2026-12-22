@@ -1,0 +1,79 @@
+name: Birdtray APT
+on:
+  schedule:
+    - cron: '23 4 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['automatizacion/**', '.github/workflows/renovar-apt.yml']
+permissions: {}
+concurrency:
+  group: birdtray-pages
+  cancel-in-progress: false
+jobs:
+  indices:
+    if: github.repository == 'WonderSkydive/birdtray' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read
+    outputs:
+      due: ${{ steps.plan.outputs.due }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: automatizacion
+      - id: plan
+        run: python3 -B automatizacion/indices.py plan
+      - name: Check renewal readiness
+        if: steps.plan.outputs.due == 'true' && vars.BT_RENEW_ENABLED != 'yes'
+        run: echo '::error::Renewal due. Configure the signing environment and Pages before enabling renewal.' && exit 1
+  sign:
+    needs: indices
+    if: needs.indices.outputs.due == 'true' && vars.BT_RENEW_ENABLED == 'yes'
+    environment: birdtray-signing
+    permissions:
+      contents: read
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: automatizacion
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: gh-pages
+          path: public
+          persist-credentials: false
+      - run: rm -rf public/.git
+      - env:
+          BT_SUBKEY: ${{ secrets.BT_SUBKEY }}
+          BT_PASS: ${{ secrets.BT_PASS }}
+        run: python3 -B automatizacion/indices.py firmar
+      - uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf
+        with:
+          path: public
+          include-hidden-files: true
+  deploy:
+    needs: sign
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+      contents: read
+    environment: github-pages
+    steps:
+      - uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          sparse-checkout: automatizacion
+      - run: |
+          for i in 1 2 3 4 5; do
+            python3 -B automatizacion/indices.py comprobar && exit 0
+            sleep 30
+          done
+          exit 1
