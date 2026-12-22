@@ -19,6 +19,8 @@ jobs:
           apt-get install -y --no-install-recommends build-essential cmake qtbase5-dev libqt5svg5-dev libqt5x11extras5-dev qttools5-dev qttools5-dev-tools libx11-dev libx11-xcb-dev libgtest-dev libgmock-dev python3 nodejs
           tar xf src.tgz --strip-components=1
           sed -i 's/5.resolute1/5.stonking1/;s/Ubuntu 26.04/Ubuntu 26.10/' local-packaging/control
+          tar --sort=name --mtime=@1797600260 --owner=0 --group=0 --numeric-owner --transform='s,^,birdtray-1.14.0-stonking-r5/,' --exclude=src.tgz -cf /tmp/source.tar $(find . -mindepth 1 -maxdepth 1 -printf "%f\n" | LC_ALL=C sort)
+          gzip -n -c /tmp/source.tar > source.tar.gz
           cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_RPATH=ON -DBUILD_WITH_TESTS=ON
           cmake --build build -j3
           mkdir -m700 runtime
@@ -190,3 +192,17 @@ jobs:
           grep -Fx preserved /root/.config/birdtray-ci-sentinel
           echo 'PASS: stonking +repo1 to +repo2 with disposable keyring, refresh and removal'
           TEST
+
+      - name: Retain tested standalone package and matching source for local review
+        run: |
+          mkdir candidate
+          cp test.deb candidate/birdtray_1.14.0-5.stonking1_amd64.deb
+          cp source.tar.gz candidate/birdtray-1.14.0-stonking-r5-sources.tar.gz
+          cd candidate
+          sha256sum *.deb *.tar.gz | tee SHA256SUMS
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: stonking-r5-review
+          path: candidate/
+          retention-days: 7
+          if-no-files-found: error
