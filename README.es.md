@@ -1,8 +1,10 @@
-# Birdtray para Thunderbird — X11 y Plasma Wayland
+# Birdtray para Thunderbird — Edición comunitaria de WonderSkydive
 
 [English](README.md) · [Web](https://wonderskydive.github.io/birdtray/) · [Descargas](https://wonderskydive.github.io/birdtray/#downloads) · [Instalar con APT](https://wonderskydive.github.io/birdtray/#apt)
 
 Birdtray muestra los mensajes sin leer de Thunderbird en la bandeja del sistema y permite ocultar o restaurar su ventana. Esta edición comunitaria funciona en **X11 y KDE Plasma Wayland** sin extensiones de Thunderbird.
+
+**WonderSkydive** mantiene esta edición a partir de [Birdtray 1.11.4 de George Yunaev y sus colaboradores](https://github.com/gyunaev/birdtray/tree/v1.11.4). Las versiones [1.13.0 y 1.14.0](CHANGELOG.es.md) forman parte de la misma edición comunitaria y siguen una numeración propia.
 
 ## Funciones
 
@@ -68,7 +70,7 @@ Consulta [Compilar Birdtray](BUILD.es.md) para compilar, ejecutar las pruebas y 
 
 ## Créditos y licencia
 
-WonderSkydive mantiene esta edición comunitaria, desarrollada a partir de [Birdtray 1.11.4](https://github.com/gyunaev/birdtray/tree/v1.11.4). La integración con KWin se inspiró en [stark1tty/birdtray-wayland](https://github.com/stark1tty/birdtray-wayland). Consulta los [créditos](CREDITS.md) y la [licencia GPLv3](LICENSE.txt).
+La integración con KWin se inspiró en [stark1tty/birdtray-wayland](https://github.com/stark1tty/birdtray-wayland). Consulta los [créditos](CREDITS.md) y la [licencia GPLv3](LICENSE.txt).
 
 ## Apoyo al proyecto
 

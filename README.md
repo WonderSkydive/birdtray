@@ -1,8 +1,10 @@
-# Birdtray for Thunderbird — X11 and Plasma Wayland
+# Birdtray for Thunderbird — WonderSkydive Community Edition
 
 [Español](README.es.md) · [Website](https://wonderskydive.github.io/birdtray/en.html) · [Downloads](https://wonderskydive.github.io/birdtray/en.html#downloads) · [Install with APT](https://wonderskydive.github.io/birdtray/en.html#apt)
 
 Birdtray shows Thunderbird's unread mail count in the system tray and lets you hide or restore its window. This community edition runs on **X11 and KDE Plasma Wayland** without a Thunderbird extension.
+
+**WonderSkydive** maintains this edition based on [Birdtray 1.11.4 by George Yunaev and contributors](https://github.com/gyunaev/birdtray/tree/v1.11.4). Versions [1.13.0 and 1.14.0](CHANGELOG.md) belong to the same community edition, which has its own version numbering.
 
 ## Features
 
@@ -68,7 +70,7 @@ See [Building Birdtray](BUILD.md) for build, test, and packaging instructions. F
 
 ## Credits and license
 
-This community edition is maintained by WonderSkydive and builds on [Birdtray 1.11.4](https://github.com/gyunaev/birdtray/tree/v1.11.4). The KWin integration was inspired by [stark1tty/birdtray-wayland](https://github.com/stark1tty/birdtray-wayland). See [credits](CREDITS.md) and the [GPLv3 license](LICENSE.txt).
+The KWin integration was inspired by [stark1tty/birdtray-wayland](https://github.com/stark1tty/birdtray-wayland). See [credits](CREDITS.md) and the [GPLv3 license](LICENSE.txt).
 
 ## Support the project
 
