@@ -1,3 +1,4 @@
+#include <QRegularExpression>
 #ifndef SETTINGSDIALOG_H
 #define SETTINGSDIALOG_H
 

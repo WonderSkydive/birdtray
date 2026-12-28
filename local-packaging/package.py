@@ -15,6 +15,10 @@ with tempfile.TemporaryDirectory(prefix='birdtray-package-',dir=build.parent) as
     shutil.copy2(source/'local-packaging/control',control/'control')
     doc=stage/'usr/share/doc/birdtray'
     doc.mkdir(parents=True)
+    version=next(line.split()[1] for line in (control/'control').read_text().splitlines() if line.startswith("Version: "))
+    data=stage/'usr/share/birdtray'
+    data.mkdir(parents=True,exist_ok=True)
+    (data/'build-version').write_text(version+'\n')
     shutil.copy2(source/'LICENSE.txt',doc/'copyright')
     shutil.copy2(source/'local-packaging/CHANGES.md',doc/'CHANGES.md')
     for path in stage.rglob('*'):

@@ -1,3 +1,7 @@
+# 1.15.0 · revision 1
+
+Optional daily and manual channel-aware update checks. No automatic installation.
+
 # Birdtray 1.14.0 — Debian revision 1.14.0-5.resolute1
 
 - Recover automatic hiding on X11 when Thunderbird is restored outside Birdtray.

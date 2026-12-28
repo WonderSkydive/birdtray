@@ -1,3 +1,4 @@
+#include <QVBoxLayout>
 // Modified in the community Resolute/X11 edition (2026); see CHANGELOG.md.
 #include <QFileDialog>
 #include <QColorDialog>
@@ -23,6 +24,29 @@ DialogSettings::DialogSettings( QWidget *parent)
     BirdtrayApp* app = BirdtrayApp::get();
     Settings* settings = app->getSettings();
 
+    auto *updates=new QWidget(tabWidget);
+    auto *layout=new QVBoxLayout(updates);
+    auto *updater=app->getAutoUpdater();
+    auto trUpdate=&AutoUpdater::text;
+    tabWidget->addTab(updates,trUpdate("Actualizaciones","Updates"));
+    noUpdateIndicator->setTextFormat(Qt::PlainText);
+    noUpdateIndicator->setWordWrap(true);
+    layout->addWidget(noUpdateIndicator);
+    checkUpdateOnStartup->setText(trUpdate("Comprobar automáticamente una vez al día","Check automatically once a day"));
+    checkUpdateOnStartup->setToolTip(trUpdate("Consulta GitHub Pages al iniciar y mientras Birdtray esté activo.","Checks GitHub Pages at startup and while running."));
+    layout->addWidget(checkUpdateOnStartup);
+    layout->addWidget(checkUpdateButton);
+    auto *notes=new QPushButton(trUpdate("Ver novedades","Release notes"));
+    layout->addWidget(notes);
+    connect(notes,&QPushButton::clicked,updater,[updater]{updater->openSite(true);});
+    auto *site=new QPushButton(trUpdate("Descargas y compatibilidad","Downloads and compatibility"));
+    layout->addWidget(site);
+    connect(site,&QPushButton::clicked,updater,[updater]{updater->openSite();});
+    layout->addStretch();
+    auto refresh=[this,updater] { noUpdateIndicator->setText(updater->summary()); };
+    connect(updater,&AutoUpdater::displayChanged,this,refresh);
+    refresh();
+    noUpdateIndicator->show();
     // Show the first tab
     tabWidget->setCurrentIndex( 0 );
 
@@ -228,19 +252,10 @@ void DialogSettings::accept()
 }
 
 void DialogSettings::onCheckUpdateFinished(bool foundUpdate, const QString &errorString) {
-    if (checkUpdateButton->isEnabled()) {
-        return; // We received an error that was not initiated by us. Ignore it.
-    }
+    Q_UNUSED(foundUpdate)
+    Q_UNUSED(errorString)
     checkUpdateButton->setText(tr("Check now"));
     checkUpdateButton->setEnabled(true);
-    if (!errorString.isNull()) {
-        QMessageBox::warning(
-                nullptr, tr("Version check failed"),
-                tr("Failed to check for a new Birdtray version:\n") + errorString,
-                QMessageBox::StandardButton::Ok);
-    } else {
-        noUpdateIndicator->setVisible(!foundUpdate);
-    }
 }
 
 void DialogSettings::accountAdd()
@@ -444,6 +459,6 @@ void DialogSettings::activateTab(int tabIndex)
 {
     // #1 is the Accounts tab
     if (tabIndex == 4) {
-        noUpdateIndicator->hide();
+        noUpdateIndicator->show();
     }
 }

@@ -1,3 +1,4 @@
+#include <QRegularExpression>
 #include "utils.h"
 #include "version.h"
 #include "birdtrayapp.h"

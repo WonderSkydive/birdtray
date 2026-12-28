@@ -11,6 +11,7 @@ enable_testing()
 set(TESTS
         src/test_morkparser.cpp
         src/test_utils.cpp
+        src/test_updates.cpp
         )
 
 add_executable(tests src/TestResources.cpp src/TestResources.h ${TESTS})
