@@ -1,0 +1,15 @@
+#!/bin/sh
+set -eu
+[ "$1" = configure ] || exit 0
+dir="${DPKG_ROOT:-}/etc/apt/sources.list.d"
+link="$dir/birdtray.sources"
+# Keep an existing entry (including a disabled or broken symlink) untouched.
+if [ -e "$link" ] || [ -L "$link" ]; then exit 0; fi
+for f in "${DPKG_ROOT:-}/etc/apt/sources.list" "$dir"/*.list "$dir"/*.sources; do
+    [ -f "$f" ] || continue
+    if grep -Fqi 'wonderskydive.github.io/birdtray/apt' "$f"; then exit 0; else
+        [ "$?" = 1 ] || exit 1
+    fi
+done
+mkdir -p "$dir"
+ln -sT ../../../usr/share/birdtray/repository.sources "$link"
