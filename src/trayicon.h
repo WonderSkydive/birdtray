@@ -7,7 +7,6 @@
 #include <QImage>
 #include <QProcess>
 #include <QSystemTrayIcon>
-#include <QtNetwork/QNetworkConfigurationManager>
 #ifdef Q_OS_WIN
 #  include "processhandle.h"
 #endif /* Q_OS_WIN */
@@ -23,22 +22,22 @@ class TrayIcon : public QSystemTrayIcon
     public:
         explicit TrayIcon(bool showSettings);
         ~TrayIcon() override;
-        
+
         /**
          * @return The window tools used by the tray icon.
          */
         WindowTools* getWindowTools() const;
-    
+
         /**
          * @return The unread monitor holding information about the watched mail accounts.
          */
         UnreadMonitor* getUnreadMonitor() const;
-    
+
         /**
          * Hide the Thunderbird window.
          */
         void hideThunderbird();
-        
+
         /**
          * Show the Thunderbird window.
          */
@@ -56,7 +55,7 @@ class TrayIcon : public QSystemTrayIcon
          * @param path The path whose warning has changed or a null-string for a global warning.
          */
         void unreadMonitorWarningChanged(const QString &path);
-        
+
         /**
          * Show the settings dialog.
          */
@@ -88,7 +87,7 @@ class TrayIcon : public QSystemTrayIcon
         void    actionSystrayIconActivated( QSystemTrayIcon::ActivationReason reason );
 
         void    startThunderbird();
-        
+
         /**
          * Callback if Thunderbird fails to start.
          * @param error The reason for the start failure.
@@ -106,20 +105,13 @@ class TrayIcon : public QSystemTrayIcon
          * Callback that is called when we are about to quit.
          */
         void    onQuit();
-        
-        /**
-         * Called when the auto update finished.
-         *
-         * @param hasUpdate true if a new update was found.
-         * @param errorMessage A message indicating an error during the check, or a null string.
-         */
-        void    onAutoUpdateCheckFinished(bool foundUpdate, const QString& errorMessage);
-        
+
+
         /**
          * Called when the Thunderbird window is shown.
          */
         void    onThunderbirdWindowShown();
-        
+
         /**
          * Called when the Thunderbird window is hidden.
          */
@@ -128,7 +120,7 @@ class TrayIcon : public QSystemTrayIcon
     private:
         void    createMenu();
         void    createUnreadCounterThread();
-        
+
         /**
          * update the number of ignored mails.
          *
@@ -137,12 +129,11 @@ class TrayIcon : public QSystemTrayIcon
          *                   should result in an update of the tray icon.
          */
         void    setIgnoredUnreadMails(unsigned int ignoredMails, bool updateIcon = true);
-        
+
         /**
          * Do an automatic check for a new version of Birdtray.
          */
-        void    doAutoUpdateCheck();
-        
+
         /**
          * Draw the warning indicator.
          * @param painter The painter to use when drawing.
@@ -210,7 +201,7 @@ class TrayIcon : public QSystemTrayIcon
 
         // System tray context menu. Once set, it remains there, so we have to modify existing one
         QMenu       *   mSystrayMenu;
-    
+
         /**
          * The currently opened settings dialog.
          */
@@ -220,12 +211,11 @@ class TrayIcon : public QSystemTrayIcon
         // A reference to a Thunderbird updater process.
         ProcessHandle* mThunderbirdUpdaterProcess;
 #endif /* Q_OS_WIN */
-        
+
         /**
          * A manager to check for network connectivity.
          */
-        QNetworkConfigurationManager* networkConnectivityManager = nullptr;
-        
+
         /**
          * Whether we have received data about unread emails yet.
          */

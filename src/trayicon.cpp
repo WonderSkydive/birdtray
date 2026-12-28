@@ -1,3 +1,4 @@
+#include <QRegularExpression>
 #include <QMenu>
 #include <QTimer>
 #include <QPainter>
@@ -64,9 +65,12 @@ TrayIcon::TrayIcon(bool showSettings)
     updateIcon();
     show();
     
-    if (settings->mUpdateOnStartup) {
-        doAutoUpdateCheck();
-    }
+    auto check=[settings] { BirdtrayApp::get()->getAutoUpdater()->schedule(settings->mUpdateOnStartup); };
+    auto *timer=new QTimer(this);
+    connect(timer,&QTimer::timeout,this,check);
+    connect(this,&TrayIcon::settingsChanged,this,check);
+    timer->start(60*60*1000);
+    QTimer::singleShot(10000,this,check);
     
     // If the settings are not yet configure, pop up the message
     if (!showSettings && settings->showDialogIfNoAccountsConfigured
@@ -94,10 +98,6 @@ TrayIcon::~TrayIcon() {
 #ifdef Q_OS_WIN
     mThunderbirdUpdaterProcess->deleteLater();
 #endif /* Q_OS_WIN */
-    if (networkConnectivityManager != nullptr) {
-        networkConnectivityManager->deleteLater();
-        networkConnectivityManager = nullptr;
-    }
     if (mUnreadMonitor != nullptr) {
         if (mUnreadMonitor->isRunning()) {
             mUnreadMonitor->quit();
@@ -659,7 +659,7 @@ void TrayIcon::createMenu()
 
     mSystrayMenu->addSeparator();
 
-    // Some generic actions
+    BirdtrayApp::get()->getAutoUpdater()->attach(mSystrayMenu->addAction(QString()));
     mSystrayMenu->addAction( tr("Settings..."), this, SLOT(showSettings()) );
 
     mSystrayMenu->addSeparator();
@@ -766,31 +766,6 @@ void TrayIcon::onQuit() {
     }
 }
 
-void TrayIcon::onAutoUpdateCheckFinished(bool foundUpdate, const QString &errorMessage) {
-    Q_UNUSED(foundUpdate)
-    AutoUpdater* autoUpdater = BirdtrayApp::get()->getAutoUpdater();
-    if (errorMessage.isNull()) {
-        disconnect(autoUpdater, &AutoUpdater::onCheckUpdateFinished,
-                   this, &TrayIcon::onAutoUpdateCheckFinished);
-    } else if (networkConnectivityManager == nullptr) {
-        networkConnectivityManager = new QNetworkConfigurationManager();
-        networkConnectivityManager->updateConfigurations();
-        auto callback = [=](const QNetworkConfiguration &config) {
-            if (config.state() == QNetworkConfiguration::Active) {
-                if (networkConnectivityManager != nullptr) {
-                    networkConnectivityManager->deleteLater();
-                    networkConnectivityManager = nullptr;
-                }
-                autoUpdater->checkForUpdates();
-            }
-        };
-        connect(networkConnectivityManager, &QNetworkConfigurationManager::configurationChanged,
-                this, callback);
-        connect(networkConnectivityManager, &QNetworkConfigurationManager::configurationAdded,
-                this, callback);
-    }
-}
-
 void TrayIcon::onThunderbirdWindowShown() {
     mMenuShowHideThunderbird->setText( tr("Hide Thunderbird") );
     if (haveUnreadMailsData && BirdtrayApp::get()->getSettings()->ignoreUnreadCountOnShow) {
@@ -832,13 +807,6 @@ void TrayIcon::setIgnoredUnreadMails(unsigned int ignoredMails, bool updateIcon)
     if (updateIcon) {
         this->updateIcon();
     }
-}
-
-void TrayIcon::doAutoUpdateCheck() {
-    AutoUpdater* autoUpdater = BirdtrayApp::get()->getAutoUpdater();
-    connect(autoUpdater, &AutoUpdater::onCheckUpdateFinished,
-            this, &TrayIcon::onAutoUpdateCheckFinished);
-    autoUpdater->checkForUpdates();
 }
 
 void TrayIcon::drawWarningIndicator(QPainter &painter, const QSize &iconSize) {
