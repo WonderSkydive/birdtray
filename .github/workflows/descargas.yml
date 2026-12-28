@@ -1,0 +1,72 @@
+name: Birdtray DEB downloads
+on:
+  schedule:
+    - cron: '37 */6 * * *'
+  workflow_dispatch:
+  push:
+    branches: [main]
+    paths: ['.github/workflows/descargas.yml']
+permissions: {}
+concurrency: birdtray-deb-count
+jobs:
+  count:
+    if: github.repository == 'WonderSkydive/birdtray' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      contents: write
+    steps:
+      - name: Refresh only the statistics branch
+        shell: python
+        env:
+          BADGE_TOKEN: ${{ github.token }}
+        run: |
+          import base64, json, os, re
+          from urllib.request import Request, urlopen
+          api='https://api.github.com/repos/WonderSkydive/birdtray/releases'
+          installer=re.compile(r'birdtray_(\d+\.\d+\.\d+-\d+)\.([a-z]+)\d+(\+repo1)?_amd64\.deb')
+          def releases():
+              for page in range(1,101):
+                  req=Request(api+f'?per_page=100&page={page}',headers={'User-Agent':'Birdtray-maintenance'})
+                  with urlopen(req,timeout=12) as result:
+                      batch=json.load(result)
+                  if not isinstance(batch,list):raise ValueError('Respuesta inesperada')
+                  yield from batch
+                  if len(batch)<100:return
+              raise ValueError('Historial incompleto')
+
+          def rows(data):
+              seen=set()
+              for release in data:
+                  if release.get('draft') or release.get('prerelease'):continue
+                  tag=release['tag_name']
+                  if not re.fullmatch(r'v\d+\.\d+\.\d+(-r\d+)?',tag):continue
+                  for item in release['assets']:
+                      match=installer.fullmatch(item['name'])
+                      if not match or item['state']!='uploaded' or item['id'] in seen:continue
+                      seen.add(item['id'])
+                      version,suite,apt=match.groups()
+                      count=item['download_count']
+                      if type(count)!=int or count<0:raise ValueError('Contador incorrecto')
+                      yield (tag,version,suite,'APT' if apt else 'Independiente',count,item['name'])
+
+
+          data=list(rows(releases()))
+          if not data:
+              raise ValueError('No published installers')
+          total=sum(row[4] for row in data)
+          print('DEB downloads',total)
+          badge=dict(schemaVersion=1,label='DEB',message=str(total),color='365d91')
+          content=(json.dumps(badge)+chr(10)).encode()
+          if not os.environ.get('BADGE_TOKEN'):
+              open('downloads.json','wb').write(content)
+          else:
+              url='https://api.github.com/repos/WonderSkydive/birdtray/contents/downloads.json'
+              headers={'Authorization':'Bearer '+os.environ['BADGE_TOKEN'],'Content-Type':'application/json'}
+              branch='birdtray-stats'
+              with urlopen(Request(url+'?ref='+branch,headers=headers),timeout=15) as result:
+                  old=json.load(result)
+              if base64.b64decode(old['content'])!=content:
+                  update=dict(message='Refresh DEB downloads',branch=branch,sha=old['sha'],content=base64.b64encode(content).decode())
+                  with urlopen(Request(url,headers=headers,method='PUT',data=json.dumps(update).encode()),timeout=15) as result:
+                      print(result.status)

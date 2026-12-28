@@ -1,6 +1,6 @@
 # Birdtray para Thunderbird — Edición comunitaria de WonderSkydive
 
-![Versión 1.15.0](https://img.shields.io/badge/Versi%C3%B3n-1.15.0-00796b) ![APT 26.04 442.7 KiB](https://img.shields.io/badge/APT%2026.04-442.7%20KiB-365d91) ![Licencia GPLv3](https://img.shields.io/badge/Licencia-GPLv3-00796b) ![GitHub](https://img.shields.io/github/last-commit/WonderSkydive/birdtray/main) ![Descargas DEB antes de 1.15.0 22](https://img.shields.io/badge/Descargas%20DEB%20antes%20de%201.15.0-22-365d91)
+![Versión 1.15.0](https://img.shields.io/badge/Versi%C3%B3n-1.15.0-00796b) ![APT 26.04 442.7 KiB](https://img.shields.io/badge/APT%2026.04-442.7%20KiB-365d91) ![Licencia GPLv3](https://img.shields.io/badge/Licencia-GPLv3-00796b) ![GitHub](https://img.shields.io/github/last-commit/WonderSkydive/birdtray/main) [![Descargas DEB](https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2FWonderSkydive%2Fbirdtray%2Fbirdtray-stats%2Fdownloads.json&label=Descargas%20DEB)](https://github.com/WonderSkydive/birdtray/releases)
 
 [English](README.md) · [Web](https://wonderskydive.github.io/birdtray/) · [Descargas](https://wonderskydive.github.io/birdtray/#downloads) · [Instalar con APT](https://wonderskydive.github.io/birdtray/#apt)
 
