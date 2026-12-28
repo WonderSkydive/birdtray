@@ -11,3 +11,11 @@ https://wonderskydive.github.io/birdtray/downloads/stonking-r5/birdtray-1.14.0-s
 SHA256 52279e0abbe20ebc7cc0d365d59166ff3c4e9b7c908f62fe1e356b7661f75d52
 https://wonderskydive.github.io/birdtray/downloads/stonking-r5/birdtray-1.14.0-stonking-r5-apt-sources.tar.gz
 SHA256 972d70d21885d29cda2629ecc38eb919068bbc917016c97e358aa9d1b90ae2f4
+
+1.15.0-1 resolute
+https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/resolute/birdtray-1.15.0-resolute-r1-apt-sources.tar.gz 9f57110ab785cd3d04d41095b0c734a888a55b848e5fbaca6123e6c40b87bee6
+https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/resolute/birdtray-1.15.0-resolute-r1-sources.tar.gz 268f7d98deef81e674822e74c843da5a01e43d7c47b0abfdf992d9f07c41009d
+
+1.15.0-1 stonking
+https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/stonking/birdtray-1.15.0-stonking-r1-apt-sources.tar.gz f61e798d045a2d3786413285dd9551827bbf5e37707fd4780ee006b930af8241
+https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/stonking/birdtray-1.15.0-stonking-r1-sources.tar.gz 51e54e0e06557c0d63d089370d42bdf2177768eab28c83e56c12874b36c91cf0

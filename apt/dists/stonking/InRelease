@@ -8,16 +8,16 @@ Codename: stonking
 Architectures: amd64
 Components: main
 Acquire-By-Hash: yes
-Date: Tue, 22 Dec 2026 22:39:10 +0000
-Valid-Until: Mon, 22 Mar 2027 22:39:10 +0000
+Date: Mon, 28 Dec 2026 20:25:14 +0000
+Valid-Until: Sun, 28 Mar 2027 20:25:14 +0000
 Description: Birdtray community packages for Ubuntu 26.10 Stonking
 SHA256:
- 2b5c57ff29837956ffe83a34c62a884ec33718634ff00e75bb5a55a1ce3fdb42             1462 main/binary-amd64/Packages
- d8c28fc28e54a5334ea71757373e1f18999f09b334679062d5b556f20326e8d7              714 main/binary-amd64/Packages.gz
+ f2c3b8e894d399617b40996e227c372249e77a671342b3c37f7fa5cd6d8a7d26             1519 main/binary-amd64/Packages
+ 84985863a5c4fbd483793553066adcdf970b83c52efee7d72321c402ddf89e12              748 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQScDBpQ306R62atZkpwrLR4D0psyAUCayr9PAAKCRBwrLR4D0ps
-yHcMAQCv0XgFFO9/su2i2YN7WvwTg7X3nIoM65DxQv5gKsbkKgD+LqZTfdvun3e8
-+KsuABA1173Ks4LcLnna3ZafduGMVgE=
-=ToYp
+iHUEARYIAB0WIQScDBpQ306R62atZkpwrLR4D0psyAUCazLFywAKCRBwrLR4D0ps
+yMjvAP9zdYcSIQek1Aa89hyNBQ+o8Jc7bNrxfDbeyBTzuW/z3gEA6/kYiFukugEz
+ZKkz6v7Tdl8j7iijrld6ZxNz8C7qNg8=
+=Y08P
 -----END PGP SIGNATURE-----

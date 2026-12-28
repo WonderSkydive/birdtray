@@ -1,5 +1,5 @@
 Package: birdtray
-Version: 1.14.0-5.stonking1+repo2
+Version: 1.15.0-1.stonking1+repo2
 Architecture: amd64
 Maintainer: WonderSkydive <WonderSkydive@users.noreply.github.com>
 Section: mail
@@ -9,11 +9,12 @@ Suggests: thunderbird
 Homepage: https://github.com/WonderSkydive/birdtray
 Description: Birdtray — Thunderbird unread mail and window controls
  Displays unread mail from selected Thunderbird folders in the system tray.
- Supports X11 and KDE Plasma Wayland on Ubuntu 26.10 amd64.
+ Supports KDE Plasma Wayland and X11 on Ubuntu 26.10 amd64.
+ Checks for updates on request or once a day if enabled.
  Community edition maintained by WonderSkydive.
-Filename: pool/main/b/birdtray/birdtray_1.14.0-5.stonking1+repo2_amd64.deb
-Size: 447260
-SHA256: 1e83bbb5e05f165e58297a591169a96f6ecdcb597250ff77f867d2e73ee8e005
+Filename: pool/main/b/birdtray/birdtray_1.15.0-1.stonking1+repo2_amd64.deb
+Size: 452396
+SHA256: 2727e0a201b80791b15022294d22d631aff06b4c339ef1b6734d865c1aaafd6e
 
 Package: birdtray-archive-keyring
 Version: 2

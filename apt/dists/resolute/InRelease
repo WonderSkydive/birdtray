@@ -8,16 +8,16 @@ Codename: resolute
 Architectures: amd64
 Components: main
 Acquire-By-Hash: yes
-Date: Mon, 21 Dec 2026 23:13:06 -0000
-Valid-Until: Sun, 21 Mar 2027 23:13:06 -0000
+Date: Mon, 28 Dec 2026 20:25:14 +0000
+Valid-Until: Sun, 28 Mar 2027 20:25:14 +0000
 Description: Birdtray community packages for Ubuntu 26.04 Resolute
 SHA256:
- b37f6e648ed518ff0df5acf75b42b51e266a45c5488445919e4b33bcba5aef8d             1462 main/binary-amd64/Packages
- 883089b92e24600a0f02ec0bb9f44872ece1e9a88e323d8292af997bb03e0deb              710 main/binary-amd64/Packages.gz
+ cf7aa1fbe7c34ec03f7af6b6174afcc775e0263cd743f05aff04b24ef07d1be6             1519 main/binary-amd64/Packages
+ d34b2b66c0ad5c70fda3893fdf5b66deada67642f3adb27905a8abe73dec30c3              748 main/binary-amd64/Packages.gz
 -----BEGIN PGP SIGNATURE-----
 
-iHUEARYIAB0WIQScDBpQ306R62atZkpwrLR4D0psyAUCaymyigAKCRBwrLR4D0ps
-yELuAP4iZsb14su21+TB/kC654BW7wiKcq0M5uvECl8EOBhgmgEA3QyVL7hTpdYy
-/OYukRll7xIU2dxsbmvC8NbmX6Zk9QM=
-=HKxZ
+iHUEARYIAB0WIQScDBpQ306R62atZkpwrLR4D0psyAUCazLFygAKCRBwrLR4D0ps
+yIDwAQC2yUm+eLzTRyuiuDL/KQnNso899+ahKo3o1EZrbOMgfAD8D+0b4DOLiekL
+UHDR5vEvTsvTyBISymmlv/lypEZ6UQA=
+=gRi6
 -----END PGP SIGNATURE-----

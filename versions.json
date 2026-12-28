@@ -1,0 +1,7 @@
+{
+  "schema": 1,
+  "channels": {
+    "resolute": "1.15.0-1",
+    "stonking": "1.15.0-1"
+  }
+}
