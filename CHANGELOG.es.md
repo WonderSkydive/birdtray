@@ -2,6 +2,12 @@
 
 # Cambios
 
+## 1.15.0 — revisión 1 — 2026-12-28
+
+- Comprueba si hay actualizaciones desde la bandeja o Preferencias. La consulta diaria es opcional y viene desactivada en instalaciones nuevas.
+- Birdtray consulta el canal de Ubuntu correspondiente y distingue las revisiones del paquete. No instala actualizaciones por su cuenta.
+- La web permite elegir entre instalación independiente y con APT, con tamaño y SHA-256 de cada archivo.
+
 ## 1.14.0 — Ubuntu 26.10 Stonking (amd64) — 2026-12-22
 
 - Añadimos las [descargas para Ubuntu 26.10](https://wonderskydive.github.io/birdtray/stonking.html#downloads) junto a las de Ubuntu 26.04 LTS. Ambas distribuciones utilizan Birdtray 1.14.0, revisión 5 del paquete. Se amplía la distribución sin cambios en las funciones de la aplicación.

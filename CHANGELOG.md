@@ -2,6 +2,12 @@
 
 [Español](CHANGELOG.es.md)
 
+## 1.15.0 — revision 1 — 2026-12-28
+
+- Check for updates from the tray or Preferences. Daily checks are optional and off by default for new installations.
+- Birdtray checks the matching Ubuntu channel and detects packaging revisions. It never installs updates on its own.
+- Choose a standalone or APT-enabled installer on the website and check each file’s size and SHA-256 digest.
+
 ## 1.14.0 — Ubuntu 26.10 Stonking (amd64) — 2026-12-22
 
 - Added [Ubuntu 26.10 downloads](https://wonderskydive.github.io/birdtray/stonking-en.html#downloads) alongside Ubuntu 26.04 LTS. Both builds use Birdtray 1.14.0, package revision 5. This release adds a distribution target and leaves application features unchanged.

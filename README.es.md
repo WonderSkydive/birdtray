@@ -1,5 +1,7 @@
 # Birdtray para Thunderbird — Edición comunitaria de WonderSkydive
 
+![Versión 1.15.0](https://img.shields.io/badge/Versi%C3%B3n-1.15.0-00796b) ![APT 26.04 442.7 KiB](https://img.shields.io/badge/APT%2026.04-442.7%20KiB-365d91) ![Licencia GPLv3](https://img.shields.io/badge/Licencia-GPLv3-00796b) ![GitHub](https://img.shields.io/github/last-commit/WonderSkydive/birdtray/main) ![Descargas DEB antes de 1.15.0 22](https://img.shields.io/badge/Descargas%20DEB%20antes%20de%201.15.0-22-365d91)
+
 [English](README.md) · [Web](https://wonderskydive.github.io/birdtray/) · [Descargas](https://wonderskydive.github.io/birdtray/#downloads) · [Instalar con APT](https://wonderskydive.github.io/birdtray/#apt)
 
 Birdtray muestra los mensajes sin leer de Thunderbird en la bandeja del sistema y permite ocultar o restaurar su ventana. Esta edición comunitaria funciona en **X11 y KDE Plasma Wayland** sin extensiones de Thunderbird.
@@ -24,11 +26,11 @@ Bandeja del sistema · ![0](https://wonderskydive.github.io/birdtray/assets/bird
 
 Elige el paquete para tu versión de Ubuntu. [26.04 LTS · Resolute](https://wonderskydive.github.io/birdtray/index.html#downloads) · [26.10 · Stonking](https://wonderskydive.github.io/birdtray/stonking.html#downloads)
 
-Para 26.10 se han comprobado la instalación y la actualización en contenedores. La prueba gráfica en Plasma sigue pendiente. Las instrucciones siguientes corresponden a 26.04.
+Las instrucciones siguientes corresponden a Ubuntu 26.04.
 
-Edición comunitaria de Birdtray para **Ubuntu 26.04 Resolute (amd64)**, compatible con **X11 y KDE Plasma Wayland**.
+Edición comunitaria de Birdtray para **Ubuntu 26.04 LTS y 26.10 (amd64)**, compatible con **X11 y KDE Plasma Wayland**.
 
-### [Descargar Birdtray + repositorio APT (.deb)](https://wonderskydive.github.io/birdtray/downloads/r5/birdtray_1.14.0-5.resolute1%2Brepo1_amd64.deb) · Recomendado
+### [Descargar Birdtray + repositorio APT (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.15.0/birdtray_1.15.0-1.resolute1%2Brepo1_amd64.deb) · Recomendado
 
 Este paquete instala Birdtray y añade el repositorio firmado de la edición comunitaria. Si ya tienes el repositorio activo, actualiza desde Discover.
 
@@ -38,15 +40,15 @@ Este paquete instala Birdtray y añade el repositorio firmado de la edición com
 
 [Instalación manual con APT](https://wonderskydive.github.io/birdtray/#manual) · [Actualizar y desinstalar](https://wonderskydive.github.io/birdtray/#update)
 
-### [Descargar solo Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray_1.14.0-5.resolute1_amd64.deb)
+### [Descargar solo Birdtray (.deb)](https://github.com/WonderSkydive/birdtray/releases/download/v1.15.0/birdtray_1.15.0-1.resolute1_amd64.deb)
 
 Instalación independiente. No añade el repositorio. Descarga cada nueva versión manualmente. Abre el paquete con Discover o ejecuta desde la carpeta de descargas
 
 ```bash
-sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
+sudo apt install ./birdtray_1.15.0-1.resolute1_amd64.deb
 ```
 
-[Código fuente](https://github.com/WonderSkydive/birdtray/releases/download/v1.14.0/birdtray-1.14.0-resolute-r5-sources.tar.gz) · [Empaquetado APT](https://wonderskydive.github.io/birdtray/apt/sources/birdtray-1.14.0-r5-apt-sources.tar.gz) · [SHA-256](https://wonderskydive.github.io/birdtray/downloads/r5/SHA256SUMS-r5) · [Firma](https://wonderskydive.github.io/birdtray/downloads/r5/SHA256SUMS-r5.asc)
+[Código fuente](https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/resolute/birdtray-1.15.0-resolute-r1-sources.tar.gz) · [Empaquetado APT](https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/resolute/birdtray-1.15.0-resolute-r1-apt-sources.tar.gz) · [SHA-256](https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/resolute/SHA256SUMS) · [Firma](https://wonderskydive.github.io/birdtray/downloads/1.15.0-1/resolute/SHA256SUMS.asc)
 
 ### Configuración inicial para ambas opciones
 
@@ -58,11 +60,11 @@ sudo apt install ./birdtray_1.14.0-5.resolute1_amd64.deb
 
 Si Birdtray está abierto, ciérralo desde el menú de la bandeja. Si activaste el cierre de Thunderbird al salir, también se cerrará Thunderbird. Instala el nuevo paquete con Discover o con el comando anterior y vuelve a abrir Birdtray. Se reutilizarán tus preferencias.
 
-## Novedades de la 1.14.0
+## Novedades de la 1.15.0 · revisión 1
 
-La revisión **5** corrige un fallo ocasional de X11 por el que Thunderbird quedaba en la barra de tareas al minimizarse. Recupera el estado de ocultación después de restaurar la ventana por otra vía. La compilación de prueba se usó aproximadamente cinco días sin que el usuario observara de nuevo el fallo.
-
-El control de ventanas en Plasma Wayland utiliza KWin. X11 sigue disponible y ambas sesiones usan el contador con la recuperación de la vigilancia de índices introducida en la edición comunitaria. Esta versión también actualiza la interfaz en inglés y español y los metadatos del paquete.
+- Comprueba si hay actualizaciones desde la bandeja o Preferencias. La consulta diaria es opcional y viene desactivada en instalaciones nuevas.
+- Birdtray consulta el canal de Ubuntu correspondiente y distingue las revisiones del paquete. No instala actualizaciones por su cuenta.
+- La web permite elegir entre instalación independiente y con APT, con tamaño y SHA-256 de cada archivo.
 
 ## Compilación y ayuda
 

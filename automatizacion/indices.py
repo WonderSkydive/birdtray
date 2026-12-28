@@ -108,6 +108,14 @@ if __name__=='__main__':
     now=int(time.time())
     if sys.argv[1]=='firmar':run(Path('public').resolve(),cfg,now)
     else:
+        # dual publication v1
+        if sys.argv[1]=='plan' and os.environ.get('GITHUB_EVENT_NAME')=='push' and os.environ.get('GITHUB_REF')=='refs/heads/main':
+            event=json.loads(Path(os.environ['GITHUB_EVENT_PATH']).read_text())
+            commit=event.get('head_commit') or {}
+            expected='Birdtray publish '+digest((base/'autorizado.json').read_bytes())
+            if commit.get('message')==expected and commit.get('id')==os.environ.get('GITHUB_SHA'):
+                with open(os.environ['GITHUB_OUTPUT'],'a') as f:print('due=true',file=f)
+                sys.exit(0)
         start,end,_=verify(lambda f:get(url+f),cfg,now,True,aligned=sys.argv[1]=='comprobar')
         age=now-start
         if sys.argv[1]=='comprobar':require(age<86400 and end>now,'Despliegue pendiente o antiguo')
