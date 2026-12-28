@@ -1,0 +1,54 @@
+name: Birdtray 1.15 package transitions
+on:
+  push:
+    branches: ['ci/dual-115-transition*']
+permissions:
+  contents: read
+  actions: read
+jobs:
+  test:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+      - name: Fetch and verify the two candidate artifacts
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          gh run download 52373785268 -D packages
+          echo '1b5dc4feb908db828bd53fb47ed9caf6ad76ff8379ebc07c9e40e69f83e456ac  packages/birdtray-resolute/app.deb
+          c9989b517a655b4e4fcc44e00166a53503c4b7b461e9ab5d2ee2c42507cbd83a  packages/birdtray-stonking/app.deb' | sha256sum -c
+      - name: Check both suites in disposable clean roots
+        run: |
+          set -euo pipefail
+          curl -fsSLo key.deb https://wonderskydive.github.io/birdtray/apt/pool/main/b/birdtray-archive-keyring/birdtray-archive-keyring_2_all.deb
+          echo '8c793533fcc825dc19e9645a03bcc4a978d5deb3c5164b1997b9040c501813a5  key.deb' | sha256sum -c
+          for suite in resolute stonking; do
+            bash lab/variantes.sh "packages/birdtray-$suite/app.deb" key.deb "$suite"
+          done
+          for image in 26.04 26.10; do
+            docker run --rm -i -v "$PWD:/lab:ro" ubuntu:$image bash -se <<'TEST'
+          set -eu
+          . /etc/os-release
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          cd /lab/$VERSION_CODENAME
+          wrong=stonking
+          if [ "$VERSION_CODENAME" = stonking ];then wrong=resolute;fi
+          dpkg-deb -e /lab/$wrong/con-apt/*.deb /tmp/wrong
+          if /tmp/wrong/preinst install; then exit 1;fi
+          apt-get install -y --no-install-recommends ./con-apt/*.deb
+          grep -Fx "Suites: $VERSION_CODENAME" /etc/apt/sources.list.d/birdtray.sources
+          test -s /usr/share/birdtray/initial-archive-keyring.gpg
+          apt-get install -y ./indice/*.deb
+          test "$(dpkg-query -W -f='${Version}' birdtray)" = "1.15.0-1.${VERSION_CODENAME}1+repo2"
+          test -s /usr/share/keyrings/birdtray-archive-keyring.gpg
+          test -s /etc/apt/sources.list.d/birdtray.sources
+          grep -Fx "1.15.0-1.${VERSION_CODENAME}1" /usr/share/doc/birdtray/build-version
+          apt-get remove -y birdtray
+          test ! -L /etc/apt/sources.list.d/birdtray.sources
+          TEST
+          done

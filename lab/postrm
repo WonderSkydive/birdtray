@@ -1,0 +1,11 @@
+#!/bin/sh
+set -eu
+case "$1" in
+    remove|purge|disappear|abort-install) ;;
+    upgrade) case "${2:-}" in *+repo[0-9]*) exit 0 ;; esac ;;
+    *) exit 0 ;;
+esac
+link="${DPKG_ROOT:-}/etc/apt/sources.list.d/birdtray.sources"
+if [ -L "$link" ] && [ "$(readlink "$link")" = ../../../usr/share/birdtray/repository.sources ]; then
+    rm -- "$link"
+fi

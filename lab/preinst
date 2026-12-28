@@ -1,0 +1,11 @@
+#!/bin/sh
+# Configure only the Ubuntu suite that was actually built and tested.
+set -eu
+case "$1" in install|upgrade) ;; *) exit 0;; esac
+os="${DPKG_ROOT:-}/etc/os-release"
+[ -r "$os" ] || exit 1
+. "$os"
+if [ "${ID:-}" != ubuntu ] || [ "${VERSION_CODENAME:-}" != '@SUITE@' ]; then
+    echo "Birdtray APT requires Ubuntu @SUITE@. Check https://wonderskydive.github.io/birdtray/#downloads" >&2
+    exit 1
+fi
