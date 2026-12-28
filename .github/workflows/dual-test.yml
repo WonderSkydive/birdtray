@@ -1,0 +1,99 @@
+name: Birdtray dual build
+on:
+  push:
+    branches: ['ci/dual-*']
+permissions:
+  contents: read
+jobs:
+  build:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 25
+    strategy:
+      matrix:
+        include:
+          - suite: resolute
+            ubuntu: '26.04'
+          - suite: stonking
+            ubuntu: '26.10'
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          persist-credentials: false
+          fetch-depth: 2
+      - name: Build and test from the source commit
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+          UBUNTU: ${{ matrix.ubuntu }}
+        run: |
+          set -euo pipefail
+          mkdir source candidate
+          git archive HEAD^ | tar xf - -C source
+          git rev-parse HEAD^ > candidate/commit.txt
+          export SOURCE_DATE_EPOCH=$(git log -1 --format=%ct HEAD^)
+          cd source
+          V=$(awk '/^#define VERSION_(MAJOR|MINOR|PATCH) /{print $3}' src/version.h | paste -sd.)
+          [[ "$V" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          VER=$(awk '/^Version: /{print $2}' local-packaging/control)
+          [[ "$VER" == "$V"-* && "$VER" =~ -([1-9][0-9]*)\.resolute1$ ]]
+          REV=${BASH_REMATCH[1]}
+          sed -i "s/\.resolute1/.${SUITE}1/;s/Ubuntu 26.04/Ubuntu $UBUNTU/" local-packaging/control
+          tar --sort=name --mtime="@$SOURCE_DATE_EPOCH" --owner=0 --group=0 --numeric-owner --transform="s,^\\.,birdtray-$V-$SUITE-r$REV," -cf - . | gzip -n > ../candidate/sources.tar.gz
+          docker run --rm -e SOURCE_DATE_EPOCH -e SUITE -i -v "$PWD:/work" -w /work ubuntu:$UBUNTU bash -se <<'BUILD'
+          . /etc/os-release
+          test "$VERSION_CODENAME" = "$SUITE"
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends build-essential cmake qtbase5-dev libqt5svg5-dev libqt5x11extras5-dev qttools5-dev qttools5-dev-tools libx11-dev libx11-xcb-dev libgtest-dev libgmock-dev python3 nodejs
+          cmake -S . -B build -DCMAKE_POLICY_VERSION_MINIMUM=3.5 -DCMAKE_BUILD_TYPE=Release -DCMAKE_SKIP_RPATH=ON -DBUILD_WITH_TESTS=ON
+          cmake --build build -j3
+          mkdir -m700 runtime
+          XDG_RUNTIME_DIR="$PWD/runtime" QT_QPA_PLATFORM=offscreen ctest --test-dir build --output-on-failure --no-tests=error
+          node tests/kwin/test-window-actions.js
+          python3 local-packaging/package.py build app.deb
+          BUILD
+          cp app.deb ../candidate/
+          docker run --rm -i -v "$PWD/app.deb:/app.deb:ro" ubuntu:$UBUNTU bash -se <<'TEST'
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update
+          apt-get install -y --no-install-recommends /app.deb
+          dpkg -s birdtray | grep 'Status: install ok installed'
+          grep -Fx "1.15.0-1.${VERSION_CODENAME}1" /usr/share/birdtray/build-version
+          ldd /usr/bin/birdtray > /tmp/linked
+          ! grep 'not found' /tmp/linked || exit 1
+          apt-get remove -y birdtray
+          test ! -e /usr/bin/birdtray
+          TEST
+      - name: Validate APT installer, transition, keyring and removal
+        shell: bash
+        env:
+          SUITE: ${{ matrix.suite }}
+          UBUNTU: ${{ matrix.ubuntu }}
+        run: |
+          set -euo pipefail
+          curl -fsSLo key.deb https://wonderskydive.github.io/birdtray/apt/pool/main/b/birdtray-archive-keyring/birdtray-archive-keyring_2_all.deb
+          echo '8c793533fcc825dc19e9645a03bcc4a978d5deb3c5164b1997b9040c501813a5  key.deb' | sha256sum -c
+          bash lab/variantes.sh candidate/app.deb key.deb "$SUITE"
+          docker run --rm -i -v "$PWD/$SUITE:/lab:ro" ubuntu:$UBUNTU bash -se <<'TEST'
+          set -eu
+          . /etc/os-release
+          export DEBIAN_FRONTEND=noninteractive
+          apt-get update -qq
+          cd /lab
+          apt-get install -y --no-install-recommends ./con-apt/*.deb
+          grep -Fx "Suites: $VERSION_CODENAME" /etc/apt/sources.list.d/birdtray.sources
+          test -s /usr/share/birdtray/initial-archive-keyring.gpg
+          apt-get install -y ./indice/*.deb
+          test "$(dpkg-query -W -f='${Version}' birdtray)" = "1.15.0-1.${VERSION_CODENAME}1+repo2"
+          test -s /usr/share/keyrings/birdtray-archive-keyring.gpg
+          test -s /etc/apt/sources.list.d/birdtray.sources
+          grep -Fx "1.15.0-1.${VERSION_CODENAME}1" /usr/share/birdtray/build-version
+          apt-get remove -y birdtray
+          test ! -L /etc/apt/sources.list.d/birdtray.sources
+          TEST
+      - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9
+        with:
+          name: birdtray-${{ matrix.suite }}
+          path: candidate/
+          retention-days: 7
+          if-no-files-found: error
