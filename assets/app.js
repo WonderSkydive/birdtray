@@ -5,5 +5,5 @@ const dialog=document.querySelector('#screenshot-dialog');if(dialog&&typeof dial
 const img=dialog.querySelector('img');
 img.src=link.href;
 img.alt=link.dataset.caption;
-dialog.querySelector('#screenshot-caption').textContent='Birdtray 1.14.0 · Plasma 6 · '+img.alt;
+dialog.querySelector('#screenshot-caption').textContent='Birdtray · KDE Plasma 6 · '+img.alt;
 dialog.showModal();}));dialog.querySelector('.dialog-close').addEventListener('click',()=>dialog.close());dialog.addEventListener('click',event=>{if(event.target===dialog){const b=dialog.getBoundingClientRect();if(event.clientX<b.left||event.clientX>b.right||event.clientY<b.top||event.clientY>b.bottom)dialog.close();}});}})();
