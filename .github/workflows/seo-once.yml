@@ -10,7 +10,7 @@ concurrency:
 jobs:
   publish:
     if: github.repository == 'WonderSkydive/birdtray'
-    runs-on: ubuntu-latest
+    runs-on: ubuntu-24.04-arm
     environment: github-pages
     timeout-minutes: 8
     permissions:
