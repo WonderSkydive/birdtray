@@ -18,13 +18,13 @@ Birdtray muestra los mensajes sin leer de Thunderbird en la bandeja del sistema 
 
 ## Captura de pantalla
 
-[![Preferencias de Birdtray 1.14.0 en KDE Plasma](https://wonderskydive.github.io/birdtray/assets/birdtray-general.png)](https://wonderskydive.github.io/birdtray/#features)
+[![Preferencias de Birdtray en KDE Plasma](https://wonderskydive.github.io/birdtray/assets/birdtray-general.png)](https://wonderskydive.github.io/birdtray/#features)
 
 Bandeja del sistema · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tray-empty.png) Sin mensajes pendientes · ![3](https://wonderskydive.github.io/birdtray/assets/birdtray-tray.png) 3 mensajes sin leer
 
 ## Descarga e instalación
 
-Elige el paquete para tu versión de Ubuntu. [26.04 LTS · Resolute](https://wonderskydive.github.io/birdtray/index.html#downloads) · [26.10 · Stonking](https://wonderskydive.github.io/birdtray/stonking.html#downloads)
+Elige el paquete para tu versión de Ubuntu. [26.04 LTS · Resolute](https://wonderskydive.github.io/birdtray/#downloads) · [26.10 · Stonking](https://wonderskydive.github.io/birdtray/stonking.html#downloads)
 
 Las instrucciones siguientes corresponden a Ubuntu 26.04.
 

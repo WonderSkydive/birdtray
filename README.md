@@ -18,7 +18,7 @@ Birdtray shows Thunderbird's unread mail count in the system tray and lets you h
 
 ## Screenshot
 
-[![Birdtray 1.14.0 preferences on KDE Plasma](https://wonderskydive.github.io/birdtray/assets/birdtray-general.png)](https://wonderskydive.github.io/birdtray/en.html#features)
+[![Birdtray preferences on KDE Plasma](https://wonderskydive.github.io/birdtray/assets/birdtray-general.png)](https://wonderskydive.github.io/birdtray/en.html#features)
 
 System tray · ![0](https://wonderskydive.github.io/birdtray/assets/birdtray-tray-empty.png) No unread messages · ![3](https://wonderskydive.github.io/birdtray/assets/birdtray-tray.png) 3 unread messages
 
